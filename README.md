@@ -84,7 +84,7 @@ backend authentication/authorization layer. This is not a production identity sy
 | [backend/tests/](backend/tests/) | Python unittest suites. |
 | [docs/](docs/) | Product analysis, technical explanations, audits and testing guides. |
 | [qa-results/](qa-results/), [qa-evidence/](qa-evidence/) | QA results and evidence. |
-| [service/SchedulerAppBackend.xml](service/SchedulerAppBackend.xml) | Windows backend service template. |
+| [service/ESCAppBackend.exe](service/ESCAppBackend.exe) and [service/ESCAppBackend.xml](service/ESCAppBackend.xml) | WinSW installer and configuration for the Windows backend service. |
 | [server.sh](server.sh) | Development bootstrap/start script. |
 
 ## Requirements and setup
@@ -787,21 +787,142 @@ Direct cross-origin API requests additionally require appropriate backend bindin
 and `CORS_ORIGINS`. CORS is not authentication. Do not expose this demo-auth app
 publicly as if it had production access controls.
 
-### Static frontend / Windows service
+### Windows deployment with IIS
 
-`npm run build` produces static assets. The hosting server must handle SPA routes
-and forward `/api` to FastAPI; Vite's proxy is not bundled into static output.
-[frontend/public/web.config](frontend/public/web.config) is an IIS template.
+This setup serves the `ESCFrontend` site at `http://127.0.0.1:8080` and proxies
+API requests to the `ESCAppBackend` service at `http://127.0.0.1:8000`. Both
+bindings are local to the Windows host.
 
-[service/SchedulerAppBackend.xml](service/SchedulerAppBackend.xml) uses absolute
-`C:\projects\scheduler_app\backend` paths, virtual-environment Python, Uvicorn on
-`127.0.0.1:8000`, **one worker**, automatic startup and restart/log settings. Adapt
-paths for the target machine. This template is not proof the service is installed.
+Install Python 3.11 or later, a Node.js/npm version compatible with the frontend
+lockfile, and Microsoft ODBC Driver 18 for SQL Server. Enable IIS with Static
+Content, Default Document, HTTP Errors, and IIS Management Console. Then
+install URL Rewrite 2.1 followed by Application Request Routing (ARR) 3.0.
+[ODBC Driver 18](https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server)
+· [URL Rewrite](https://www.iis.net/downloads/microsoft/url-rewrite)
+· [Application Request Routing](https://www.iis.net/downloads/microsoft/application-request-routing)
 
-Production use also needs real authentication/authorization, deployment TLS and
-routing, appropriate DB permissions/secret management, compatible procedures and
-a deliberate single-scheduler setup. Do not enable mail or apply historical
-migrations automatically during deployment verification.
+#### Build and publish the frontend
+
+From the repository root, build the frontend.
+
+```powershell
+Push-Location frontend
+npm.cmd ci
+npm.cmd run build
+Pop-Location
+```
+
+In an elevated PowerShell window, from the repository root, copy the build and
+create the site and its application pool. Run the `add` commands only for a
+new IIS site and pool.
+
+```powershell
+$deploy = 'C:\Program Files\ECS'
+New-Item -ItemType Directory -Force "$deploy\frontend" | Out-Null
+Copy-Item -Path '.\frontend\dist\*' -Destination "$deploy\frontend" -Recurse -Force
+
+$appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
+& $appcmd set config /section:system.webServer/proxy /enabled:true /commit:apphost
+& $appcmd add apppool /name:ESCFrontend /managedRuntimeVersion:
+& $appcmd add site /name:ESCFrontend /bindings:http/127.0.0.1:8080: "/physicalPath:$deploy\frontend"
+& $appcmd set app 'ESCFrontend/' /applicationPool:ESCFrontend
+```
+
+The build copies [web.config](frontend/public/web.config) into the site root.
+IIS forwards `/api` and `/health` to Uvicorn and serves `index.html` for React
+routes such as `/login`. ARR proxy enablement is a server-level setting.
+
+#### Prepare the backend and database settings
+
+From the repository root in elevated PowerShell, copy the backend and the
+existing WinSW installer pair.
+
+```powershell
+$deploy = 'C:\Program Files\ECS'
+$backend = "$deploy\backend"
+$serviceDir = "$deploy\service"
+$dataDir = 'C:\ProgramData\ECS'
+New-Item -ItemType Directory -Force -Path $backend,$serviceDir,"$dataDir\logs","$dataDir\report-input","$dataDir\report-output" | Out-Null
+Copy-Item -Path '.\backend\app','.\backend\config','.\backend\query.brl','.\backend\requirements.txt' -Destination $backend -Recurse -Force
+Copy-Item -Path '.\service\ESCAppBackend.exe','.\service\ESCAppBackend.xml' -Destination $serviceDir
+python -m venv "$backend\.venv"
+& "$backend\.venv\Scripts\python.exe" -m pip install -r "$backend\requirements.txt"
+icacls.exe $dataDir /grant '*S-1-5-19:(OI)(CI)M'
+```
+
+For a fresh deployment, create and restrict the deployed `.env` file before
+adding credentials. These permissions give Administrators and SYSTEM full
+control and let the `LocalService` account read the file.
+
+```powershell
+$envFile = "$backend\.env"
+New-Item -ItemType File -Path $envFile | Out-Null
+icacls.exe $envFile /inheritance:r /grant:r '*S-1-5-32-544:F' '*S-1-5-18:F' '*S-1-5-19:R'
+```
+
+Edit `.env` as an administrator. Replace the placeholders with the target SQL
+Server settings and keep the file outside the repository. Use
+`MSSQL_TRUST_SERVER_CERTIFICATE=true` only if the target deployment calls for
+trusting the server certificate without validating it.
+
+```dotenv
+DB_HOST=<sql-server-host>
+DB_PORT=1433
+DB_NAME=ecs
+DB_USER=<sql-login>
+DB_PASSWORD='<sql-password>'
+MSSQL_DRIVER=ODBC Driver 18 for SQL Server
+MSSQL_TRUST_SERVER_CERTIFICATE=false
+SCHEDULER_ENABLED=false
+PAYROLL_SCHEDULER_ENABLED=false
+MAIL_ENABLED=false
+ERROR_LOG_FILE=C:/ProgramData/ECS/logs/errors.log
+REPORT_INPUT_DIR=C:/ProgramData/ECS/report-input
+REPORT_OUTPUT_DIR=C:/ProgramData/ECS/report-output
+```
+
+#### Install and start ESCAppBackend
+
+The WinSW executable and XML must share the same filename stem and directory.
+Check the XML's executable, working directory, and log paths if you deploy to
+different directories. The configuration runs one Uvicorn worker on
+`127.0.0.1:8000`. From elevated PowerShell, install the service once, set its
+account and standard automatic startup, and start it.
+
+```powershell
+& 'C:\Program Files\ECS\service\ESCAppBackend.exe' install
+sc.exe config ESCAppBackend obj= 'NT AUTHORITY\LocalService' start= auto
+Start-Service ESCAppBackend
+Get-Service ESCAppBackend
+```
+
+For an existing service, edit the deployed `.env` and run
+`Restart-Service ESCAppBackend` after changing database settings. WinSW
+environment entries in the deployed XML take precedence over `.env`.
+
+#### Verify both job lists through IIS
+
+From the Windows host, check the health endpoints and both job list endpoints.
+The database health response should contain `"status":"ok"` and
+`"database":"connected"`. Each job list should return HTTP 200 and a JSON array.
+The commands print counts without printing job records.
+
+```powershell
+$site = 'http://127.0.0.1:8080'
+Invoke-RestMethod "$site/health"
+Invoke-RestMethod "$site/health/db"
+foreach ($builder in 'retirement-builder','payroll-builder') {
+    $response = Invoke-WebRequest -UseBasicParsing "$site/api/v1/$builder/jobs"
+    $jobs = ConvertFrom-Json -InputObject $response.Content
+    $count = @($jobs | Where-Object { $null -ne $_ }).Count
+    Write-Host "$builder returned HTTP $($response.StatusCode) with $count jobs"
+}
+```
+
+Open [the IIS frontend](http://127.0.0.1:8080/) and sign in. Open **Retirement
+Builder** and **Payroll Builder**, wait for each table to finish loading, and
+confirm the active and disabled counts add up to the corresponding API count.
+The counts depend on the target database. These checks use read-only requests.
 
 ## Troubleshooting and limitations
 
