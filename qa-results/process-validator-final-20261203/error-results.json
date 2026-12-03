@@ -1,0 +1,23 @@
+[
+  {
+    "id": "TC044",
+    "title": "Unmatched QA frequency hides case in unchanged inner-join queries",
+    "status": "Passed",
+    "seconds": 0.026,
+    "error": null
+  },
+  {
+    "id": "TC071",
+    "title": "Fictional orphan recipient does not fabricate master configuration",
+    "status": "Passed",
+    "seconds": 0.008,
+    "error": null
+  },
+  {
+    "id": "TC082",
+    "title": "Actual SQL driver column error rolls back snapshot and preserves case",
+    "status": "Passed",
+    "seconds": 0.038,
+    "error": null
+  }
+]

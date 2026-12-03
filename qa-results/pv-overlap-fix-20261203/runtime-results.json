@@ -1,0 +1,412 @@
+[
+  {
+    "id": "RT-COMB-00",
+    "status": "passed",
+    "detail": {
+      "flags": [
+        false,
+        false,
+        false
+      ],
+      "generatedModules": [],
+      "smtpMessages": 0,
+      "database": "simulated adapters",
+      "automaticCallback": true
+    },
+    "seconds": 0.163
+  },
+  {
+    "id": "RT-COMB-01",
+    "status": "passed",
+    "detail": {
+      "flags": [
+        false,
+        false,
+        true
+      ],
+      "generatedModules": [
+        "process-validator"
+      ],
+      "smtpMessages": 1,
+      "database": "simulated adapters",
+      "automaticCallback": true
+    },
+    "seconds": 0.634
+  },
+  {
+    "id": "RT-COMB-02",
+    "status": "passed",
+    "detail": {
+      "flags": [
+        false,
+        true,
+        false
+      ],
+      "generatedModules": [
+        "payroll"
+      ],
+      "smtpMessages": 2,
+      "database": "simulated adapters",
+      "automaticCallback": true
+    },
+    "seconds": 0.243
+  },
+  {
+    "id": "RT-COMB-03",
+    "status": "passed",
+    "detail": {
+      "flags": [
+        false,
+        true,
+        true
+      ],
+      "generatedModules": [
+        "payroll",
+        "process-validator"
+      ],
+      "smtpMessages": 3,
+      "database": "simulated adapters",
+      "automaticCallback": true
+    },
+    "seconds": 0.222
+  },
+  {
+    "id": "RT-COMB-04",
+    "status": "passed",
+    "detail": {
+      "flags": [
+        true,
+        false,
+        false
+      ],
+      "generatedModules": [
+        "retirement"
+      ],
+      "smtpMessages": 2,
+      "database": "simulated adapters",
+      "automaticCallback": true
+    },
+    "seconds": 0.227
+  },
+  {
+    "id": "RT-COMB-05",
+    "status": "passed",
+    "detail": {
+      "flags": [
+        true,
+        false,
+        true
+      ],
+      "generatedModules": [
+        "retirement",
+        "process-validator"
+      ],
+      "smtpMessages": 3,
+      "database": "simulated adapters",
+      "automaticCallback": true
+    },
+    "seconds": 0.238
+  },
+  {
+    "id": "RT-COMB-06",
+    "status": "passed",
+    "detail": {
+      "flags": [
+        true,
+        true,
+        false
+      ],
+      "generatedModules": [
+        "retirement",
+        "payroll"
+      ],
+      "smtpMessages": 4,
+      "database": "simulated adapters",
+      "automaticCallback": true
+    },
+    "seconds": 0.278
+  },
+  {
+    "id": "RT-COMB-07",
+    "status": "passed",
+    "detail": {
+      "flags": [
+        true,
+        true,
+        true
+      ],
+      "generatedModules": [
+        "retirement",
+        "payroll",
+        "process-validator"
+      ],
+      "smtpMessages": 5,
+      "database": "simulated adapters",
+      "automaticCallback": true
+    },
+    "seconds": 0.255
+  },
+  {
+    "id": "RT-FREQ-retirement-D",
+    "status": "passed",
+    "detail": {
+      "frequency": "D",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.06
+  },
+  {
+    "id": "RT-FREQ-retirement-W",
+    "status": "passed",
+    "detail": {
+      "frequency": "W",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.058
+  },
+  {
+    "id": "RT-FREQ-retirement-B",
+    "status": "passed",
+    "detail": {
+      "frequency": "B",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.068
+  },
+  {
+    "id": "RT-FREQ-retirement-M",
+    "status": "passed",
+    "detail": {
+      "frequency": "M",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.066
+  },
+  {
+    "id": "RT-FREQ-retirement-MD",
+    "status": "passed",
+    "detail": {
+      "frequency": "MD",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.058
+  },
+  {
+    "id": "RT-FREQ-payroll-D",
+    "status": "passed",
+    "detail": {
+      "frequency": "D",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.058
+  },
+  {
+    "id": "RT-FREQ-payroll-W",
+    "status": "passed",
+    "detail": {
+      "frequency": "W",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.057
+  },
+  {
+    "id": "RT-FREQ-payroll-B",
+    "status": "passed",
+    "detail": {
+      "frequency": "B",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.057
+  },
+  {
+    "id": "RT-FREQ-payroll-M",
+    "status": "passed",
+    "detail": {
+      "frequency": "M",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.065
+  },
+  {
+    "id": "RT-FREQ-payroll-MD",
+    "status": "passed",
+    "detail": {
+      "frequency": "MD",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.068
+  },
+  {
+    "id": "RT-FREQ-audit-D",
+    "status": "passed",
+    "detail": {
+      "frequency": "D",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.079
+  },
+  {
+    "id": "RT-FREQ-audit-W",
+    "status": "passed",
+    "detail": {
+      "frequency": "W",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.032
+  },
+  {
+    "id": "RT-FREQ-audit-B",
+    "status": "passed",
+    "detail": {
+      "frequency": "B",
+      "localClock": "2026-12-07T14:00:00+05:30",
+      "slotUTC": "2026-12-07T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.031
+  },
+  {
+    "id": "RT-FREQ-audit-M",
+    "status": "passed",
+    "detail": {
+      "frequency": "M",
+      "localClock": "2027-01-01T14:00:00+05:30",
+      "slotUTC": "2027-01-01T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.029
+  },
+  {
+    "id": "RT-FREQ-audit-Q",
+    "status": "passed",
+    "detail": {
+      "frequency": "Q",
+      "localClock": "2027-04-01T14:00:00+05:30",
+      "slotUTC": "2027-04-01T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.032
+  },
+  {
+    "id": "RT-FREQ-audit-A",
+    "status": "passed",
+    "detail": {
+      "frequency": "A",
+      "localClock": "2027-01-01T14:00:00+05:30",
+      "slotUTC": "2027-01-01T08:30:00+00:00",
+      "delivery": "local SMTP protocol sink",
+      "generation": "fictional adapter"
+    },
+    "seconds": 0.031
+  },
+  {
+    "id": "RT-BURST-9-JOBS",
+    "status": "passed",
+    "detail": {
+      "jobs": 9,
+      "slowDelaySeconds": 0.2,
+      "allComplete": true
+    },
+    "seconds": 0.487
+  },
+  {
+    "id": "RT-CONCURRENT-CLAIM-RESTART",
+    "status": "passed",
+    "detail": {
+      "concurrentRequests": 20,
+      "generations": 1,
+      "restartReplay": false,
+      "scope": "scheduled filesystem claim, not HTTP manual clicks"
+    },
+    "seconds": 0.158
+  },
+  {
+    "id": "RT-WINDOW--1",
+    "status": "passed",
+    "detail": {
+      "offsetSeconds": -1,
+      "eligible": false,
+      "timezone": "Asia/Kolkata"
+    },
+    "seconds": 0.002
+  },
+  {
+    "id": "RT-WINDOW-0",
+    "status": "passed",
+    "detail": {
+      "offsetSeconds": 0,
+      "eligible": true,
+      "timezone": "Asia/Kolkata"
+    },
+    "seconds": 0.001
+  },
+  {
+    "id": "RT-WINDOW-299",
+    "status": "passed",
+    "detail": {
+      "offsetSeconds": 299,
+      "eligible": true,
+      "timezone": "Asia/Kolkata"
+    },
+    "seconds": 0.001
+  },
+  {
+    "id": "RT-WINDOW-300",
+    "status": "passed",
+    "detail": {
+      "offsetSeconds": 300,
+      "eligible": false,
+      "timezone": "Asia/Kolkata"
+    },
+    "seconds": 0.001
+  },
+  {
+    "id": "RT-WINDOW-86400",
+    "status": "passed",
+    "detail": {
+      "offsetSeconds": 86400,
+      "eligible": true,
+      "timezone": "Asia/Kolkata"
+    },
+    "seconds": 0.003
+  }
+]

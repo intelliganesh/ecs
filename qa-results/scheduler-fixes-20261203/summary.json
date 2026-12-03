@@ -1,0 +1,19 @@
+{
+  "requestedFixes": {
+    "disabledRecovery": "fixed",
+    "manualDuplicateRequests": "fixed",
+    "schedulerHealth": "fixed"
+  },
+  "backendPassed": 326,
+  "frontendPassed": 41,
+  "controlledRuntimePassed": 31,
+  "actualLocalSql": {
+    "payroll": "passed within rollback-only fixture",
+    "processValidator": "passed within rollback-only fixture",
+    "retirement": "blocked: hardcoded Syd reference"
+  },
+  "actualSmtpAccepted": 5,
+  "inboxCopiesObserved": 6,
+  "newIssue": "RT-NEW-01 timeout cleanup masks original HYT00",
+  "scheduledGoLiveApproved": false
+}

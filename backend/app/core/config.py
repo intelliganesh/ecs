@@ -22,11 +22,25 @@ class Settings(BaseSettings):
     db_name: str = "ecs"
     db_user: str = "sa"
     db_password: str = "change-me"
+    db_connect_timeout_seconds: int = Field(10, ge=1, le=60)
+    db_pool_timeout_seconds: int = Field(10, ge=1, le=60)
     mssql_driver: str = "ODBC Driver 18 for SQL Server"
     mssql_trust_server_certificate: bool = True
     scheduler_enabled: bool = True
+    retirement_scheduler_enabled: bool = True
     payroll_scheduler_enabled: bool = False
+    process_validator_scheduler_enabled: bool = False
     scheduler_timezone: str = "UTC"
+    scheduler_state_dir: Path | None = None
+    scheduler_coordination_key: str | None = None
+    scheduler_workers_per_module: int = Field(2, ge=1, le=4)
+    scheduler_db_timeout_seconds: int = Field(30, ge=1, le=300)
+    scheduler_mail_max_attempts: int = Field(3, ge=1, le=5)
+    scheduler_mail_retry_seconds: int = Field(60, ge=30, le=3600)
+    process_validator_schedule_time: str | None = None
+    process_validator_biweekly_anchor: str | None = None
+    audit_delivery_journal_enabled: bool = True
+    scheduler_notification_batch_seconds: int = Field(60, ge=10, le=300)
     report_input_dir: Path = Path("report-input")
     report_output_dir: Path = Path("report-output")
     error_log_file: Path = Path("logs/errors.log")
@@ -34,6 +48,7 @@ class Settings(BaseSettings):
     error_log_backup_count: int = Field(5, ge=1)
     retirement_report_procedure: str = "dbo.usp_CompanyPayrollReport"
     payroll_report_procedure: str = "dbo.payrolljobbuilder"
+    process_validator_notification_procedure: str = "dbo.syd_audit_return_data"
     retirement_header_source: Literal["DETAIL_ALIGNED", "SAVED_H"] = "DETAIL_ALIGNED"
     mail_enabled: bool = False
     mail_mailer: Literal["smtp"] = "smtp"
@@ -47,7 +62,37 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", case_sensitive=False, extra="ignore")
 
-    @field_validator("retirement_report_procedure", "payroll_report_procedure")
+    @field_validator('scheduler_timezone')
+    @classmethod
+    def scheduler_zone(cls, value):
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        try:
+            ZoneInfo(value.strip())
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError('Choose a valid IANA scheduler timezone, for example Asia/Kolkata.') from exc
+        return value.strip()
+
+    @field_validator('process_validator_schedule_time')
+    @classmethod
+    def audit_schedule_time(cls, value):
+        if value is None or not value.strip():
+            return None
+        if not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]', value):
+            raise ValueError('Use HH:MM in 24-hour time for Process Validator scheduling.')
+        return value
+
+    @field_validator('process_validator_biweekly_anchor')
+    @classmethod
+    def audit_anchor(cls, value):
+        if value is not None and not value.strip():
+            return None
+        if value is not None:
+            from datetime import date
+            if date.fromisoformat(value).weekday() != 0:
+                raise ValueError('Process Validator biweekly anchor must be a Monday.')
+        return value
+
+    @field_validator("retirement_report_procedure", "payroll_report_procedure", "process_validator_notification_procedure")
     @classmethod
     def validate_report_procedure(cls, value: str, info) -> str:
         name = value.strip()

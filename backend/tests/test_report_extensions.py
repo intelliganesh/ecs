@@ -211,7 +211,7 @@ class ReportExtensionTests(TestCase):
         slot = datetime(2026, 10, 15, tzinfo=UTC)
         for name in ("historical.csv", "pipe.txt", "tab.tsv", "UPPER.TSV", ".complete"):
             with self.subTest(name=name), TemporaryDirectory() as directory:
-                settings = Settings(_env_file=None, report_output_dir=directory, mail_enabled=False, scheduler_enabled=False)
+                settings = Settings(_env_file=None, report_output_dir=directory, mail_enabled=False, scheduler_enabled=True)
                 folder = Path(directory) / "scheduled" / "60" / slot.strftime("%Y%m%dT%H%M%SZ")
                 folder.mkdir(parents=True)
                 (folder / name).write_bytes(b"unchanged")
@@ -222,7 +222,9 @@ class ReportExtensionTests(TestCase):
                     connection = engine.begin.return_value.__enter__.return_value
                     connection.execute.return_value.scalar_one_or_none.return_value = 60
                     _run_scheduled_job(settings, 60, slot, slot)
-                    self.assertEqual(connection.execute.call_count, 1)
+                    connection.execute.assert_not_called()
+                    from app.scheduler_state import read_state, slot_file
+                    self.assertEqual(read_state(slot_file(settings, "retirement", 60, slot))["phase"], "review_required")
                     read.assert_not_called()
                     run.assert_not_called()
                     mail.assert_not_called()

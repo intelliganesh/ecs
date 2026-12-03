@@ -1,0 +1,14 @@
+{
+  "catalogCases": 146,
+  "finalCounts": {
+    "Passed": 89,
+    "Deferred": 9,
+    "Pending": 25,
+    "Blocked": 22,
+    "Failed": 1
+  },
+  "freshLocalApiDatabaseScenarios": 78,
+  "supportingBackendTestsPassed": 33,
+  "supportingFrontendTestsPassed": 6,
+  "previousPassesNotFullyRerunArePending": true
+}

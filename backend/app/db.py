@@ -7,7 +7,9 @@ from sqlalchemy.engine import Engine
 from app.core.config import get_settings
 
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+engine = create_engine(get_settings().database_url, pool_pre_ping=True,
+                      connect_args={"timeout": get_settings().db_connect_timeout_seconds},
+                      pool_timeout=get_settings().db_pool_timeout_seconds)
 logger = logging.getLogger(__name__)
 
 

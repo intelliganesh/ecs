@@ -1,14 +1,29 @@
 # ESC Applications
 
 ESC is a React web application with a FastAPI backend and a Microsoft SQL Server
-database. The implemented business flow in this checkout is **Retirement Builder**:
+database. The implemented builder flows in this checkout are **Retirement Builder**
+and **Payroll Builder**:
 configure export jobs, map fields, define sorting/conditions, run reports manually
 or on a schedule, download CSV/Excel output, and optionally email reports to
 matching subscriptions.
 
-This guide describes the **current source code**, reviewed on 20 November 2026.
+The overview was refreshed on 27 November 2026. Detailed sections retained below
+include older Retirement-specific descriptions; the linked current guides clarify
+the Payroll flow and newer shared behavior.
 It does not certify the configuration or procedures installed on a live database.
 Historical migrations and audit reports may describe older behavior.
+
+## Current maintenance guides
+
+- [Architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md).
+- [Business rules](docs/BUSINESS_RULES.md), [deployment and scheduler](docs/DEPLOYMENT.md).
+- [Security](docs/SECURITY.md), [testing](docs/TESTING.md), [changelog](CHANGELOG.md).
+- [Agent boundaries](AGENTS.md), [Claude entrypoint](CLAUDE.md), shared `skills/*/SKILL.md` workflows.
+
+Retirement has four wizard steps. Payroll has five: General, Schedule, Mapping,
+Subscriptions, Wage Mappings. Finish saves payroll from step 5. Scheduling uses
+30-second SQL discovery callbacks; it does not register a cron trigger per saved job.
+SQL/procedures and live data are not changed by maintaining this documentation.
 
 ## Contents
 
@@ -31,8 +46,8 @@ Historical migrations and audit reports may describe older behavior.
 
 The sidebar contains Benefits, Mass Mutual Files, Process Validator, Retirement
 Builder, Prism, Services, Swipe Clock, Payroll Builder, NYS-45 and Reports.
-**Retirement Builder has the implemented dashboard/wizard/API flow.** Other sidebar
-routes currently render placeholder pages. Legacy SQL for those areas does not
+**Retirement Builder and Payroll Builder have implemented dashboard/wizard/API flows.**
+Process Validator has Audit Case listing and Add/Edit/Save APIs restricted to local ecs and GET-only access to configured Syd_Testing; execution remains disabled. Integration testing is deferred. Other sidebar routes currently render placeholder pages. Legacy SQL for those areas does not
 mean their full UI/API workflows are implemented.
 
 ```text
@@ -208,10 +223,11 @@ credentials. Database access is separate from frontend access.
 
 | Variable | Purpose / code default |
 | --- | --- |
-| `RETIREMENT_REPORT_PROCEDURE` | Retirement Builder procedure. The compatibility code default remains `dbo.usp_CompanyPayrollReport`; current deployment/example selects `dbo.rjobbuilder`. Accepts `procedure` or `schema.procedure`; omitted schema becomes `dbo`. |
+| `RETIREMENT_REPORT_PROCEDURE` | Retirement Builder procedure. The compatibility code default remains `dbo.usp_CompanyPayrollReport`; the example selects `dbo.rjobbuilder`; verify the actual deployment separately. Accepts `procedure` or `schema.procedure`; omitted schema becomes `dbo`. |
 | `PAYROLL_REPORT_PROCEDURE` | Payroll Builder procedure; default `dbo.payrolljobbuilder`. Used by manual and scheduled payroll runs. The signature/result contract must match the runner. |
 | `RETIREMENT_HEADER_SOURCE` | Automatic procedure-output header policy; `DETAIL_ALIGNED` by default. `SAVED_H` restores the previous H-result behavior. Restart the backend after changing it. |
 | `SCHEDULER_ENABLED` | Start scheduler with API; `true`. Use false for isolated manual QA. |
+| `PAYROLL_SCHEDULER_ENABLED` | Opt-in Payroll discovery callback; `false`; also requires the main scheduler enabled. |
 | `SCHEDULER_TIMEZONE` | IANA timezone for due-slot evaluation; `UTC`. |
 | `REPORT_INPUT_DIR` | Source CSV folder; `report-input`. |
 | `REPORT_OUTPUT_DIR` | Generated reports; `report-output`. |
@@ -237,6 +253,17 @@ excluded by `.gitignore`.
 Enabling mail requires nonblank host, username, password and sender address.
 Successful file generation is separate from subscription matching, SMTP acceptance
 and inbox delivery. “Run succeeded” alone does not prove mail was received.
+
+## Payroll Builder differences
+
+Payroll uses its own `/api/v1/payroll-builder` routes and `payroll_*` storage family.
+The wizard adds Wage Mappings after Subscriptions; Finish on step 5 saves the same
+configuration payload. Its manual Run requires both dates and accepts no CSV upload.
+Wage/client/earning-code and grouping validation is detailed in
+[BUSINESS_RULES.md](docs/BUSINESS_RULES.md); option sources and endpoints are in
+[API.md](docs/API.md). Query regeneration updates saved report fragments on relevant
+edits, not static query.brl or SP definitions. Payroll scheduled execution is
+separately opt-in. The detailed sections below primarily describe Retirement.
 
 ## Retirement Builder screens
 
@@ -276,7 +303,8 @@ job can run manually without having a schedule.
 
 Schedule date/time fields are returned from DB values without browser local-time
 conversion. Automatic due-slot evaluation still uses `SCHEDULER_TIMEZONE`; the
-stored clock display and the scheduler's timezone interpretation are distinct.
+stored clock values and the scheduler's timezone interpretation are distinct.
+The prior auxiliary “Stored start date and time” caption is no longer displayed.
 
 ### Mapping and File Settings
 
@@ -963,3 +991,40 @@ Further reading:
 
 Historical analysis can differ from current code. State what was actually verified
 and keep DB/query/report effects within the user's authorized task.
+
+## Keep documentation aligned with changes
+
+For every future requested change, check whether it changes the documented UI,
+API/payload, validation, business rules, tables/queries/SP contract, configuration,
+scheduling, exports, security, deployment, testing or workflow. Update the affected
+README, focused `docs/*.md`, CHANGELOG and/or `skills/*/SKILL.md` in the same task
+when necessary. Update AGENTS.md or CLAUDE.md when contributor instructions change.
+Do not edit every document for an unrelated change or turn historical QA reports
+into claims of newly executed tests. Record source evidence and verification limits;
+never document planned behavior as implemented. Documentation maintenance does not
+authorize application/DB changes, service startup, live Save/Run or mail delivery.
+
+## Latest Process Validator implementation status
+
+Configuration APIs and frontend integration are implemented using catalog queries
+15–22; only [Syd] is replaced by [ecs] at runtime. query.brl and all SPs are
+unchanged. No data was seeded and no validation/Agent/mail execution was added.
+The user explicitly requested no testing in this step; compilation and runtime
+behavior remain unverified. See docs/API.md for routes, restrictions and the
+empty local frequency-catalog dependency.
+
+## Process Validator remote GET access — 1 December 2026
+
+Supersedes the local-only GET restriction described above. Process Validator
+GET endpoints may read the configured Syd_Testing connection. Runtime qualifier
+mapping replaces [Syd] with the approved configured database name; the static
+query.brl, statement logic, values and SP definitions remain unchanged. Reads
+use query IDs 15/16/19/22 only. Local ecs continues to support configuration CRUD;
+POST/PUT against Syd_Testing return 403 before connection/writes. Other targets,
+including Syd, are rejected. Settings/engine target mismatches require restart.
+
+This does not change the shared scheduler or mail flags. Before a deliberate
+restart with live credentials, separately ensure automatic schedulers and mail
+are disabled; the Process Validator read guard does not control other modules.
+No configuration was edited and no database connection, request, test, build or
+lint was run for this change, as requested.

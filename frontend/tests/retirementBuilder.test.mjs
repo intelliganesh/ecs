@@ -18,7 +18,7 @@ after(async () => {
   await rm(cacheDir, { recursive: true, force: true })
 })
 const {
-  configuredFileFormat, conditionValueError, createJobListRequestGuard, displayJobStatus, displayRunTime, emailAddresses, generalFieldErrors, manualRunDateHelp,
+  configuredFileFormat, conditionValueError, createJobListRequestGuard, displayJobStatus, displayScheduledJobStatus, displayRunTime, emailAddresses, generalFieldErrors, manualRunDateHelp,
   mergeSavedJob, mappingDatasets, mappingLengthLimits, normalizeDatasetSequences, nextMappingPosition, normalizeSortingPriorities, sortingPriorityError, pasteEmailText, readExcelMappings, reportWorkbook,
   excelDownloadFileName, reportMimeType, validEmail, validIsoDate, validWholeNumber,
 } = await vite.ssrLoadModule('/src/retirementBuilder.ts')
@@ -333,4 +333,12 @@ test('file names cannot contain characters that are invalid in file names', () =
   for (const name of ['a/b', 'a:b', 'a*b', 'a?b', 'a"b', 'a<b', 'a>b', 'a|b', 'a\\b']) {
     assert.match(generalFieldErrors(name, 'CSV').fileName, /cannot contain/)
   }
+})
+
+
+test('scheduled report generation and email delivery are distinguished without changing manual status', () => {
+  assert.equal(displayScheduledJobStatus('Success'), 'Success')
+  assert.match(displayScheduledJobStatus('Success', { generation: 'generated', delivery: 'pending' }), /generation complete; email pending/)
+  assert.match(displayScheduledJobStatus('Success', { generation: 'complete', delivery: 'accepted' }), /SMTP accepted/)
+  assert.match(displayScheduledJobStatus('Failed', { generation: 'review_required', delivery: 'review_required' }), /needs review/)
 })

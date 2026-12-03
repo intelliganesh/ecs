@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "instances": 2,
+  "actualLocalDatabase": true,
+  "manualRunId": 302,
+  "rejectedScheduledState": {
+    "phase": "rejected",
+    "execution_status": "already_in_progress",
+    "slot": "2070-01-06T08:30:00+00:00",
+    "module": "process-validator",
+    "job_id": 598,
+    "attempts": 0,
+    "delivery": "not_attempted",
+    "automatic_retry": false,
+    "reason": "This Audit Case is already running. Wait for it to finish before running it again."
+  },
+  "snapshotsAfterOverlap": 1,
+  "snapshotsAfterDiscoveryAndRepeatedWorker": 1,
+  "simulatedMessagesAfterOverlap": 1,
+  "subsequentDeliberateManualRunId": 303,
+  "noAutomaticRetry": true,
+  "noDuplicateSnapshotOrMail": true,
+  "actualEmailsSent": 0
+}

@@ -112,7 +112,12 @@ def configure_error_logging(settings: Settings) -> Path:
         path, maxBytes=settings.error_log_max_bytes, backupCount=settings.error_log_backup_count,
         encoding="utf-8", errors="backslashreplace",
     )
-    handler.setLevel(logging.WARNING)
+    scheduler_loggers = ('app.scheduler', 'app.scheduled_mail', 'app.report_scheduler',
+                         'app.payroll_scheduler', 'app.process_validator_scheduler')
+    handler.setLevel(logging.INFO)
+    handler.addFilter(lambda record: record.levelno >= logging.WARNING or record.name.startswith(scheduler_loggers))
+    for name in scheduler_loggers:
+        logging.getLogger(name).setLevel(logging.INFO)
     formatter = ErrorJsonFormatter(tuple(secrets))
     handler.setFormatter(formatter)
     root = logging.getLogger()

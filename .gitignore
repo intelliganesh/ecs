@@ -11,3 +11,13 @@ __pycache__/
 /backend/logs/
 .DS_Store
 /logs/*
+
+# Generated local QA artifacts remain on disk; keep reports and test harnesses visible.
+/qa-results/**/*
+!/qa-results/**/
+!/qa-results/**/*.md
+!/qa-results/**/*.py
+!/qa-results/**/*.mjs
+!/qa-results/**/*.png
+!/qa-results/**/*results.json
+!/qa-results/**/*summary.json

@@ -1,0 +1,485 @@
+[
+  {
+    "id": "TC007",
+    "title": "Invalid and missing detail IDs",
+    "status": "Passed",
+    "seconds": 0.061,
+    "error": null
+  },
+  {
+    "id": "TC013",
+    "title": "Empty and whitespace-only required inputs",
+    "status": "Passed",
+    "seconds": 0.018,
+    "error": null
+  },
+  {
+    "id": "TC014",
+    "title": "All six text length boundaries through real API and DB",
+    "status": "Passed",
+    "seconds": 0.248,
+    "error": null
+  },
+  {
+    "id": "TC015",
+    "title": "Each required property omitted",
+    "status": "Passed",
+    "seconds": 0.017,
+    "error": null
+  },
+  {
+    "id": "TC016",
+    "title": "Optional description and CC empty",
+    "status": "Passed",
+    "seconds": 0.024,
+    "error": null
+  },
+  {
+    "id": "TC017",
+    "title": "Whitespace persistence contract",
+    "status": "Passed",
+    "seconds": 0.025,
+    "error": null
+  },
+  {
+    "id": "TC018",
+    "title": "Multiline round trip",
+    "status": "Passed",
+    "seconds": 0.029,
+    "error": null
+  },
+  {
+    "id": "TC019",
+    "title": "Quotes, markup and SQL-looking text remain bound data",
+    "status": "Passed",
+    "seconds": 0.03,
+    "error": null
+  },
+  {
+    "id": "TC020",
+    "title": "Unknown properties, nulls and invalid types",
+    "status": "Passed",
+    "seconds": 0.01,
+    "error": null
+  },
+  {
+    "id": "TC021",
+    "title": "Saved malformed SQL fails Run without snapshot",
+    "status": "Passed",
+    "seconds": 0.05,
+    "error": null
+  },
+  {
+    "id": "TC023",
+    "title": "Placeholder syntax suggested by form help resolves",
+    "status": "Passed",
+    "seconds": 0.748,
+    "error": null
+  },
+  {
+    "id": "TC024",
+    "title": "Unsupported Unicode rejected before storage",
+    "status": "Passed",
+    "seconds": 0.01,
+    "error": null
+  },
+  {
+    "id": "TC025",
+    "title": "Single recipient persisted",
+    "status": "Passed",
+    "seconds": 0.034,
+    "error": null
+  },
+  {
+    "id": "TC026",
+    "title": "Multiple recipient separators normalized",
+    "status": "Passed",
+    "seconds": 0.034,
+    "error": null
+  },
+  {
+    "id": "TC029",
+    "title": "Invalid and empty recipients rejected",
+    "status": "Passed",
+    "seconds": 0.015,
+    "error": null
+  },
+  {
+    "id": "TC030",
+    "title": "Exact duplicate recipients normalized",
+    "status": "Passed",
+    "seconds": 0.034,
+    "error": null
+  },
+  {
+    "id": "TC033",
+    "title": "Address total and local-part limits",
+    "status": "Passed",
+    "seconds": 0.065,
+    "error": null
+  },
+  {
+    "id": "TC034",
+    "title": "Recipient raw-length boundaries and canonical storage",
+    "status": "Passed",
+    "seconds": 0.117,
+    "error": null
+  },
+  {
+    "id": "TC035",
+    "title": "CR separators and unsupported email formats",
+    "status": "Passed",
+    "seconds": 0.059,
+    "error": null
+  },
+  {
+    "id": "TC036",
+    "title": "All 25 broad To by CC API combinations",
+    "status": "Passed",
+    "seconds": 0.275,
+    "error": null
+  },
+  {
+    "id": "TC037",
+    "title": "All six source-driven frequency values",
+    "status": "Passed",
+    "seconds": 0.42,
+    "error": null
+  },
+  {
+    "id": "TC038",
+    "title": "All 36 frequency edit transitions",
+    "status": "Passed",
+    "seconds": 2.136,
+    "error": null
+  },
+  {
+    "id": "TC042",
+    "title": "Cleared frequency is rejected by backend",
+    "status": "Passed",
+    "seconds": 0.005,
+    "error": null
+  },
+  {
+    "id": "TC043",
+    "title": "Empty frequency catalog blocks save",
+    "status": "Passed",
+    "seconds": 0.011,
+    "error": null
+  },
+  {
+    "id": "TC045",
+    "title": "Null catalog values handled by API mock",
+    "status": "Passed",
+    "seconds": 0.007,
+    "error": null
+  },
+  {
+    "id": "TC047",
+    "title": "Frequency save does not create Agent job ID",
+    "status": "Passed",
+    "seconds": 0.1,
+    "error": null
+  },
+  {
+    "id": "TC061",
+    "title": "Create actual master and recipient round trip",
+    "status": "Passed",
+    "seconds": 0.023,
+    "error": null
+  },
+  {
+    "id": "TC062",
+    "title": "Duplicate name returns conflict rather than service failure",
+    "status": "Passed",
+    "seconds": 0.026,
+    "error": null
+  },
+  {
+    "id": "TC063",
+    "title": "Each of nine edit field mappings",
+    "status": "Passed",
+    "seconds": 0.262,
+    "error": null
+  },
+  {
+    "id": "TC064",
+    "title": "Repeated unchanged Edit does not duplicate recipients",
+    "status": "Passed",
+    "seconds": 0.077,
+    "error": null
+  },
+  {
+    "id": "TC065",
+    "title": "Recipient insert failure rolls back new master",
+    "status": "Passed",
+    "seconds": 0.015,
+    "error": null
+  },
+  {
+    "id": "TC066",
+    "title": "Recipient update failure rolls back master edit",
+    "status": "Passed",
+    "seconds": 0.041,
+    "error": null
+  },
+  {
+    "id": "TC067",
+    "title": "Edit creates missing QA recipient configuration",
+    "status": "Passed",
+    "seconds": 0.048,
+    "error": null
+  },
+  {
+    "id": "TC068",
+    "title": "Preserve existing QA status and notification name",
+    "status": "Passed",
+    "seconds": 0.053,
+    "error": null
+  },
+  {
+    "id": "TC069",
+    "title": "Multiple recipient configurations safely block single editor and Run",
+    "status": "Passed",
+    "seconds": 0.05,
+    "error": null
+  },
+  {
+    "id": "TC072",
+    "title": "PUT invalid inputs and optional defaults",
+    "status": "Passed",
+    "seconds": 0.047,
+    "error": null
+  },
+  {
+    "id": "TC073",
+    "title": "Actual saved SQL execution and XML snapshot",
+    "status": "Passed",
+    "seconds": 0.04,
+    "error": null
+  },
+  {
+    "id": "TC074",
+    "title": "Disabled case allows manual Run without enabling schedule",
+    "status": "Passed",
+    "seconds": 0.041,
+    "error": null
+  },
+  {
+    "id": "TC075",
+    "title": "Run uses latest saved SQL",
+    "status": "Passed",
+    "seconds": 0.053,
+    "error": null
+  },
+  {
+    "id": "TC076",
+    "title": "Zero results stores empty pending XML",
+    "status": "Passed",
+    "seconds": 0.034,
+    "error": null
+  },
+  {
+    "id": "TC077",
+    "title": "DML, SELECT INTO, EXEC and multiple statements rejected",
+    "status": "Passed",
+    "seconds": 0.101,
+    "error": null
+  },
+  {
+    "id": "TC078",
+    "title": "Unsupported production-style SQL subset rejected explicitly",
+    "status": "Passed",
+    "seconds": 0.075,
+    "error": null
+  },
+  {
+    "id": "TC079",
+    "title": "Protected/remote source references rejected before execution",
+    "status": "Passed",
+    "seconds": 0.105,
+    "error": null
+  },
+  {
+    "id": "TC081",
+    "title": "Duplicate and unnamed result columns rejected",
+    "status": "Passed",
+    "seconds": 0.089,
+    "error": null
+  },
+  {
+    "id": "TC083",
+    "title": "Two pending runs block batch without mail",
+    "status": "Passed",
+    "seconds": 0.069,
+    "error": null
+  },
+  {
+    "id": "TC084",
+    "title": "Mail-enabled settings do not make Run send",
+    "status": "Passed",
+    "seconds": 0.04,
+    "error": null
+  },
+  {
+    "id": "TC086",
+    "title": "99/100/101 row preview boundaries",
+    "status": "Passed",
+    "seconds": 0.125,
+    "error": null
+  },
+  {
+    "id": "TC087",
+    "title": "Real 9999/10000/10001 row execution limits",
+    "status": "Passed",
+    "seconds": 0.499,
+    "error": null
+  },
+  {
+    "id": "TC088",
+    "title": "XML NULL, blank and escaping matches API preview",
+    "status": "Passed",
+    "seconds": 0.042,
+    "error": null
+  },
+  {
+    "id": "TC089",
+    "title": "Boolean/date/decimal output types",
+    "status": "Passed",
+    "seconds": 0.033,
+    "error": null
+  },
+  {
+    "id": "TC090",
+    "title": "Real SP resolves correct positional values",
+    "status": "Passed",
+    "seconds": 0.599,
+    "error": null
+  },
+  {
+    "id": "TC091",
+    "title": "Actual below/above 10 MiB XML limit",
+    "status": "Passed",
+    "seconds": 2.883,
+    "error": null
+  },
+  {
+    "id": "TC097",
+    "title": "No pending snapshots gives empty batch",
+    "status": "Passed",
+    "seconds": 0.013,
+    "error": null
+  },
+  {
+    "id": "TC098",
+    "title": "Real notification SP preview rolls back flags",
+    "status": "Passed",
+    "seconds": 0.57,
+    "error": null
+  },
+  {
+    "id": "TC099",
+    "title": "Real SP unchanged baseline has no alert and preview rollback",
+    "status": "Passed",
+    "seconds": 0.444,
+    "error": null
+  },
+  {
+    "id": "TC100",
+    "title": "One ambiguous audit blocks global pending batch",
+    "status": "Passed",
+    "seconds": 0.072,
+    "error": null
+  },
+  {
+    "id": "TC101",
+    "title": "Invalid QA recipient blocks SP processing and send",
+    "status": "Passed",
+    "seconds": 0.045,
+    "error": null
+  },
+  {
+    "id": "TC102",
+    "title": "Real SP supports multiple recipient configurations",
+    "status": "Passed",
+    "seconds": 0.467,
+    "error": null
+  },
+  {
+    "id": "TC103",
+    "title": "Preparation uses current template for prior snapshot (observed contract)",
+    "status": "Passed",
+    "seconds": 0.458,
+    "error": null
+  },
+  {
+    "id": "TC106",
+    "title": "Real SP mixed no-alert plus new-alert batch",
+    "status": "Passed",
+    "seconds": 0.436,
+    "error": null
+  },
+  {
+    "id": "TC109",
+    "title": "Mail-disabled preview and direct send blocking",
+    "status": "Passed",
+    "seconds": 0.386,
+    "error": null
+  },
+  {
+    "id": "TC110",
+    "title": "Preview never sends even with mail-enabled test settings",
+    "status": "Passed",
+    "seconds": 0.422,
+    "error": null
+  },
+  {
+    "id": "TC111",
+    "title": "Actual API/SP to simulated SMTP to original query23",
+    "status": "Passed",
+    "seconds": 0.438,
+    "error": null
+  },
+  {
+    "id": "TC112",
+    "title": "All messages for one audit accepted before Y",
+    "status": "Passed",
+    "seconds": 0.69,
+    "error": null
+  },
+  {
+    "id": "TC113",
+    "title": "Partial recipient refusal leaves pending",
+    "status": "Passed",
+    "seconds": 0.671,
+    "error": null
+  },
+  {
+    "id": "TC114",
+    "title": "Simulated SMTP connect/login/DATA/timeout/QUIT faults",
+    "status": "Passed",
+    "seconds": 2.487,
+    "error": null
+  },
+  {
+    "id": "TC115",
+    "title": "Partial multi-message acceptance remains pending",
+    "status": "Passed",
+    "seconds": 0.65,
+    "error": null
+  },
+  {
+    "id": "TC116",
+    "title": "Mixed successful and failed audit delivery groups",
+    "status": "Passed",
+    "seconds": 0.708,
+    "error": null
+  },
+  {
+    "id": "TC119",
+    "title": "Post-SMTP Q23 failure exposes acceptance/commit gap",
+    "status": "Passed",
+    "seconds": 0.499,
+    "error": null
+  }
+]

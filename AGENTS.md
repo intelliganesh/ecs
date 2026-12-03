@@ -147,3 +147,45 @@ scenario matrix, mail controls, fresh-baseline capture and mandatory restoration
 Those job-specific permissions do not authorize edits or Runs for other jobs and
 do not apply automatically to unrelated project work. The guide is a project
 workflow document, not an installed Codex skill.
+
+## Shared workflow skills and maintenance guides
+
+Use the relevant `skills/<domain>/SKILL.md` for backend, frontend, database,
+scheduler, report-generation, debugging, code-review or testing work. These workflow
+skills are distinct from the existing dated domain-reference Markdown files.
+`.claude/skills` and `.agents/skills` link to the same canonical directory.
+Read `docs/ARCHITECTURE.md` and the matching focused guide for current source context.
+No skill grants permission for DB/SQL/SP changes, job Saves/Runs or mail delivery.
+Preserve all earlier safety, export and job 60 requirements in this file.
+
+## Keep documentation aligned with changes
+
+For every future requested change, check whether it changes the documented UI,
+API/payload, validation, business rules, tables/queries/SP contract, configuration,
+scheduling, exports, security, deployment, testing or workflow. Update the affected
+README, focused `docs/*.md`, CHANGELOG and/or `skills/*/SKILL.md` in the same task
+when necessary. Update AGENTS.md or CLAUDE.md when contributor instructions change.
+Do not edit every document for an unrelated change or turn historical QA reports
+into claims of newly executed tests. Record source evidence and verification limits;
+never document planned behavior as implemented. Documentation maintenance does not
+authorize application/DB changes, service startup, live Save/Run or mail delivery.
+
+## Process Validator database boundary
+
+Never access the Syd database, including read-only queries. Process Validator GET APIs may read configured Syd_Testing. POST/PUT remain
+local-ecs-only; other targets including Syd stay blocked. The user authorized replacing only the [Syd]
+database qualifier with the approved configured target ([ecs] locally or
+[Syd_Testing] for GET-only live reference) at runtime for existing query IDs 15–23; this does
+not authorize editing query.brl or SP definitions. Configuration APIs currently
+use 15–22 only. Run, SP execution, SQL Agent operations, mail and frequency seeding
+are separate work requiring current task authorization. At the user's request,
+testing of the latest API integration was deferred; do not infer it passed from
+the older UI-only checks.
+
+### Local Process Validator manual Run boundary
+
+A local manual POST /audit-cases/{audit_id}/run and UI Run action now exist. Follow docs/API.md for the limited seven-source SELECT subset, caps and snapshot semantics; tests are in backend/tests/test_process_validator_run.py. Actual local Run writes SYD_AUDIT_DATA and still requires current task authorization. MAIL_ENABLED=false keeps it results-only. With MAIL_ENABLED=true it commits the Run and automatically invokes the all-pending notification batch. It does not start SQL Agent or schedulers. Remote Run remains prohibited. Earlier deferred-test statements refer to the initial CRUD phase; dated evidence now includes the specifically authorized local manual Run, not production execution.
+
+### Process Validator notification integration
+
+The explicit all-pending notification batch and preview UI are now implemented; see docs/API.md. Manual Run now automatically processes notifications when MAIL_ENABLED=true; no automatic scheduler integration exists. The UI Preview is read-only in a modal with Back only. MAIL_ENABLED=false blocks send and preview rolls back procedure effects. The configured notification procedure can write flags; never treat it as read-only or invoke it incidentally. Query 23 may run only after full SMTP acceptance for that audit under the batch lock. Do not enable real delivery or test credentials against SMTP without current delivery authorization. SMTP acceptance and DB commits are not atomic; partial-send retries may duplicate messages without a durable outbox.

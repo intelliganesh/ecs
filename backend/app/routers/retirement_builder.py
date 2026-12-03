@@ -22,6 +22,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
+from app.scheduler_runtime import database_timeout, database_cursor, is_database_timeout
 from app.db import engine
 from app.payroll_source import (
     PAYROLL_COLUMNS, PAYROLL_MAPPING_FIELDS, PAYROLL_QUERY_TYPE, is_payroll_record_query,
@@ -505,8 +506,7 @@ def _execute_query_batch(connection: Any, queries: list[tuple[str, dict[str, Any
     # Compile each separately so repeated bind names keep their own values.
     statements: list[str] = []
     values: list[Any] = []
-    cursor = connection.connection.cursor()
-    try:
+    with database_cursor(connection) as cursor:
         def flush() -> None:
             if not statements:
                 return
@@ -527,8 +527,6 @@ def _execute_query_batch(connection: Any, queries: list[tuple[str, dict[str, Any
             statements.append(compiled.string)
             values.extend(ordered)
         flush()
-    finally:
-        cursor.close()
 
 
 def _schedule_type(build_frequency: str) -> str:
@@ -680,13 +678,14 @@ def _execute_identity_query(connection: Any, query: str, parameters: dict[str, A
     statement, values = _prepared_query(query, parameters)
     compiled = statement.compile(dialect=connection.dialect)
     ordered_values = [values[name] for name in compiled.positiontup]
-    cursor = connection.connection.cursor()
-    try:
+    with database_cursor(connection) as cursor:
         cursor.execute(compiled.string, ordered_values)
         while True:
             try:
                 row = cursor.fetchone()
-            except Exception:
+            except Exception as exc:
+                if is_database_timeout(exc) or connection.invalidated is True:
+                    raise
                 row = None
             if row is not None:
                 try:
@@ -698,8 +697,6 @@ def _execute_identity_query(connection: Any, query: str, parameters: dict[str, A
                 return identity
             if not cursor.nextset():
                 raise RuntimeError("SQL Server did not return a Retirement Builder job ID")
-    finally:
-        cursor.close()
 
 
 def _api_job_from_row(
@@ -707,6 +704,10 @@ def _api_job_from_row(
 ) -> dict[str, Any]:
     job_id = int(row["jobid"])
     response = dict(row)
+    from app.scheduler_state import latest_job_status
+    scheduled_status = latest_job_status(get_settings(), 'retirement', job_id)
+    if scheduled_status is not None:
+        response['scheduledStatus'] = scheduled_status
     if "schedule_hr" in row:
         hour, minute = row.get("schedule_hr"), row.get("schedule_min")
         session = str(row.get("schedules_session") or "").strip()
@@ -1462,6 +1463,8 @@ def _attempt_report_run(
             resources.enter_context(attempt.pop_all())
         return result
     except (InvalidRun, OSError, SQLAlchemyError) as exc:
+        if connection.invalidated is True or is_database_timeout(exc):
+            raise  # Preserve the original failure and unwind the owning transaction.
         # The savepoint rolls back partial results while the job lock still serializes attempts.
         message = str(exc)[:255] if isinstance(exc, InvalidRun) else "Unable to complete the report."
         try:
@@ -1486,7 +1489,7 @@ def _run_job(job_id: int, source: bytes | None, date_range: ReportDateRange = Re
     settings = get_settings()
     output = report_directory(settings.report_output_dir)
     try:
-        with ExitStack() as resources, engine.begin() as connection:
+        with ExitStack() as resources, engine.begin() as connection, database_timeout(connection, settings.scheduler_db_timeout_seconds):
             if connection.execute(LOCK_RUN_JOB, {"jobid": job_id}).scalar_one_or_none() is None:
                 raise HTTPException(status_code=404, detail="Retirement Builder job not found")
             job = _read_full_job(connection, job_id)

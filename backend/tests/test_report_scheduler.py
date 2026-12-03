@@ -49,7 +49,7 @@ class ScheduledReportTests(TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             settings = Settings(
-                _env_file=None, report_input_dir=root / "in", report_output_dir=root / "out",
+                _env_file=None, scheduler_enabled=True, report_input_dir=root / "in", report_output_dir=root / "out",
                 mail_enabled=True, mail_username="sender@example.invalid",
                 mail_password="example-password", mail_from_address="sender@example.invalid",
             )
@@ -58,11 +58,14 @@ class ScheduledReportTests(TestCase):
 
             with (
                 patch("app.report_scheduler.engine") as engine,
+                patch("app.report_scheduler.datetime", wraps=datetime) as clock,
                 patch("app.report_scheduler._read_full_job", return_value=job),
                 patch("app.report_mail.open_smtp") as smtp,
                 patch("app.routers.retirement_builder.store_results", return_value=2) as store,
             ):
                 connection = engine.begin.return_value.__enter__.return_value
+                clock.now.return_value = now
+                smtp.return_value.__enter__.return_value.send_message.return_value = {}
                 locked_job = MagicMock()
                 locked_job.scalar_one_or_none.return_value = job.id
                 schedule = MagicMock()

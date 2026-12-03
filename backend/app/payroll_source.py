@@ -11,6 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from app.core.config import SQL_IDENTIFIER, get_settings
+from app.scheduler_runtime import database_cursor
 from app.retirement_procedure import ProcedureResultSet, ProcedureSource, uses_retirement_queries
 from app.retirement_datasets import multiple_datasets
 from app.retirement_conditions import condition_fragment, parsed_conditions
@@ -210,43 +211,41 @@ def load_payroll_source(
         if len(saved) != 1 or _PROCEDURE_CALL.subn("", saved[0]) != (_PROCEDURE_CALL.sub("", expected), 1):
             raise InvalidRun("The saved payroll query does not match this job. Save the job again before running it.")
 
-    cursor = connection.connection.cursor()
     result_sets = []
     row_count = 0
     size_check = StringIO(newline="")
     size_writer = csv.writer(size_check)
     try:
-        # The procedure's client_id parameter identifies the report job, not a subscribed client.
-        cursor.execute(payroll_report_query(job, for_run=True), job.id, date_range.start, date_range.end, run_type)
-        while True:
-            if cursor.description is not None:
-                columns = tuple(str(column[0] or "") for column in cursor.description)
-                rows = []
-                size_writer.writerow(columns)
-                for row in cursor:
-                    row_count += 1
-                    if row_count > MAX_ROWS:
-                        raise InvalidRun(f"The procedure can return up to {MAX_ROWS:,} rows.")
-                    values = tuple(
-                        value.date().isoformat() if isinstance(value, datetime)
-                        else "" if value is None else str(value)
-                        for value in row
-                    )
-                    if len(values) != len(columns):
-                        raise InvalidRun("A procedure row does not match its result-set columns.")
-                    rows.append(values)
-                    size_writer.writerow(values)
-                    if size_check.tell() > MAX_SOURCE_BYTES:
-                        raise InvalidRun("The procedure output exceeds the 5 MB source limit.")
-                result_sets.append(ProcedureResultSet(columns, tuple(rows)))
-            # Advance through every result set and trailing statements. In the
-            # supplied procedure, history is written after its last SELECT.
-            if not cursor.nextset():
-                break
+        with database_cursor(connection, get_settings().scheduler_db_timeout_seconds) as cursor:
+            # The procedure's client_id parameter identifies the report job, not a subscribed client.
+            cursor.execute(payroll_report_query(job, for_run=True), job.id, date_range.start, date_range.end, run_type)
+            while True:
+                if cursor.description is not None:
+                    columns = tuple(str(column[0] or "") for column in cursor.description)
+                    rows = []
+                    size_writer.writerow(columns)
+                    for row in cursor:
+                        row_count += 1
+                        if row_count > MAX_ROWS:
+                            raise InvalidRun(f"The procedure can return up to {MAX_ROWS:,} rows.")
+                        values = tuple(
+                            value.date().isoformat() if isinstance(value, datetime)
+                            else "" if value is None else str(value)
+                            for value in row
+                        )
+                        if len(values) != len(columns):
+                            raise InvalidRun("A procedure row does not match its result-set columns.")
+                        rows.append(values)
+                        size_writer.writerow(values)
+                        if size_check.tell() > MAX_SOURCE_BYTES:
+                            raise InvalidRun("The procedure output exceeds the 5 MB source limit.")
+                    result_sets.append(ProcedureResultSet(columns, tuple(rows)))
+                # Advance through every result set and trailing statements. In the
+                # supplied procedure, history is written after its last SELECT.
+                if not cursor.nextset():
+                    break
     except pyodbc.Error as exc:
         raise InvalidRun("The Company Payroll Report could not be read from the database.") from exc
-    finally:
-        cursor.close()
 
     if not result_sets:
         raise InvalidRun("The report procedure returned no result set.")

@@ -1,0 +1,56 @@
+{
+  "transactionCases": [
+    {
+      "mode": "sqlalchemy",
+      "elapsedSeconds": 1.047,
+      "type": "OperationalError",
+      "sqlstate": "HYT00",
+      "originalTimeoutPreserved": true,
+      "cursorClosed": true,
+      "connectionClosed": true,
+      "transactionEnded": true,
+      "auditAndSnapshotRowsRolledBack": true,
+      "existingRowsUnchanged": true,
+      "remainingTransactionalDataLocks": 0,
+      "sessionIdReusedByVerificationConnection": true,
+      "subsequentSelectSucceeded": true
+    },
+    {
+      "mode": "raw-cursor",
+      "elapsedSeconds": 1.04,
+      "type": "OperationalError",
+      "sqlstate": "HYT00",
+      "originalTimeoutPreserved": true,
+      "cursorClosed": true,
+      "connectionClosed": true,
+      "transactionEnded": true,
+      "auditAndSnapshotRowsRolledBack": true,
+      "existingRowsUnchanged": true,
+      "remainingTransactionalDataLocks": 0,
+      "sessionIdReusedByVerificationConnection": true,
+      "subsequentSelectSucceeded": true
+    }
+  ],
+  "workerCases": [
+    {
+      "module": "retirement",
+      "realTimeoutCompleted": true,
+      "subsequentJobExecuted": true
+    },
+    {
+      "module": "payroll",
+      "realTimeoutCompleted": true,
+      "subsequentJobExecuted": true
+    },
+    {
+      "module": "process-validator",
+      "realTimeoutCompleted": true,
+      "subsequentJobExecuted": true
+    }
+  ],
+  "workerRuntimeStopped": true,
+  "actualEmailsSent": 0,
+  "normalBackendStarted": false,
+  "SydAccessed": false,
+  "existingQueriesModified": false
+}

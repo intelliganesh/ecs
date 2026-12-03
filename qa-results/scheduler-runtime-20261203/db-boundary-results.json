@@ -1,0 +1,20 @@
+[
+  {
+    "id": "RT-PV-POSTSAVE-NOTIFICATION-DB-FAILURE",
+    "status": "passed",
+    "detail": {
+      "savedRunReturned": true,
+      "notificationFailureReported": true,
+      "result": {
+        "runId": 1601,
+        "rowCount": 1,
+        "mailSent": false,
+        "notificationBatch": null,
+        "notificationError": "Unable to access Audit Case configuration."
+      },
+      "realApplicationConnectionBoundaryUsed": true,
+      "realDatabaseConnections": 0
+    },
+    "seconds": 0.003
+  }
+]

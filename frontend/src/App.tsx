@@ -6,8 +6,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, CircleDot, Layers, Plus, Settings, Trash2, X } from 'lucide-react'
 import { writeFile } from 'xlsx'
 import { payrollMappingWorkbook } from './payrollBuilder'
+import { ProcessValidator } from './ProcessValidatorScreen'
 import {
-  configuredFileFormat, conditionValueError, createJobListRequestGuard, displayJobStatus, displayRunTime, emailAddresses, generalFieldErrors, manualRunDateHelp,
+  configuredFileFormat, conditionValueError, createJobListRequestGuard, displayJobStatus, displayScheduledJobStatus, displayRunTime, emailAddresses, generalFieldErrors, manualRunDateHelp,
   excelDownloadFileName, isExcelFile, mappingColumnType, pasteEmailText, readExcelMappings, reportEmailMessage, reportMimeType, reportWorkbook,
   mergeSavedJob, mappingDatasets, mappingLengthLimits, normalizeDatasetSequences, nextMappingPosition, normalizeSortingPriorities, sortingPriorityError, validEmail, validIsoDate, validWholeNumber,
   type ConditionValueType, type ReportEmailDelivery, type SortingPriorityRow,
@@ -36,7 +37,7 @@ type JobRun = JobRunFile & {
   runId: string; rowCount: number; storedRows: number; delimiter?: string; files?: JobRunFile[];
   emailDelivery?: ReportEmailDelivery | null;
 }
-type RetirementBuilderApiJob = { id: number; wageMappings?: WageMapping[]; grouping?: string[]; general?: { fileName?: string; fileFormat?: string; description?: string; outputFileNameFormat?: string; enable?: boolean; storeResultsToTable?: boolean; selectedFile?: string; reportSource?: ReportSource }; schedule?: { startDate?: string | null; startDateTime?: string | null; week?: string; hour?: string; minute?: string; meridiem?: string; buildFrequency?: string }; mapping?: { includeHeader?: boolean; rows?: ApiMappingRow[] }; subscriptions?: { mergeFiles?: boolean; rows?: ApiSubscription[] }; fileSettings?: { sortingOrder?: Partial<SortingRow>[]; conditionalStatements?: Partial<ConditionalRow>[] }; jobid?: number; jobfilename?: string; jobdesc?: string; filetype?: string; isEnabled?: boolean | number; ismerge?: boolean; runday?: string; runtime?: string; ScheduleType?: string; joblastmodified?: string | null; joblastrun?: string | null; Job_Last_Status?: string | null }
+type RetirementBuilderApiJob = { id: number; scheduledStatus?: { generation: string; delivery?: string | null }; wageMappings?: WageMapping[]; grouping?: string[]; general?: { fileName?: string; fileFormat?: string; description?: string; outputFileNameFormat?: string; enable?: boolean; storeResultsToTable?: boolean; selectedFile?: string; reportSource?: ReportSource }; schedule?: { startDate?: string | null; startDateTime?: string | null; week?: string; hour?: string; minute?: string; meridiem?: string; buildFrequency?: string }; mapping?: { includeHeader?: boolean; rows?: ApiMappingRow[] }; subscriptions?: { mergeFiles?: boolean; rows?: ApiSubscription[] }; fileSettings?: { sortingOrder?: Partial<SortingRow>[]; conditionalStatements?: Partial<ConditionalRow>[] }; jobid?: number; jobfilename?: string; jobdesc?: string; filetype?: string; isEnabled?: boolean | number; ismerge?: boolean; runday?: string; runtime?: string; ScheduleType?: string; joblastmodified?: string | null; joblastrun?: string | null; Job_Last_Status?: string | null }
 type RetirementBuilderOptions = { wageColumns?: Array<{ value: string; label: string }>; groupingOptions?: Array<{ value: string; label: string }>; fileFormats: string[]; outputFileNameFormats: Array<{ label: string; value: string }>; buildFrequencies: string[]; hours: string[]; minutes: string[]; meridiems: string[]; weekDays: string[]; recordTypes: string[]; comparisonOperators: string[]; mappingColumns: string[]; payrollMappingColumns: string[]; payrollMappingColumnKeys: string[]; mappingColumnLabels: Record<string, string>; payrollCompanies: Record<string, string>; mappingColumnTypes: Record<string, string>; mappingFormatsByType: Record<string, string[]>; mappingFormatLabels: Record<string, string> }
 
 const navigation: [SideIcon, string][] = [['edit', 'Benefits'], ['file', 'Mass Mutual Files'], ['copy', 'Process Validator'], ['copy', 'Retirement Builder'], ['edit', 'Prism'], ['copy', 'Services'], ['copy', 'Swipe Clock'], ['copy', 'Payroll Builder'], ['copy', 'NYS-45'], ['copy', 'Reports']]
@@ -64,7 +65,7 @@ function toDashboardJob(job: RetirementBuilderApiJob): DashboardJob {
       general.fileName || `Job ${job.id}`, general.description || '', job.joblastmodified?.slice(0, 10) || '',
       lastRunDate === '1900-01-01' ? '' : lastRunDate, schedule.week || '', displayRunTime(schedule.hour, schedule.minute, schedule.meridiem),
       schedule.startDate === null ? 'Manual only' : schedule.buildFrequency || '', general.fileFormat ?? '',
-      general.enable === false ? 'No' : 'Yes', displayJobStatus(job.Job_Last_Status),
+      general.enable === false ? 'No' : 'Yes', displayScheduledJobStatus(job.Job_Last_Status, job.scheduledStatus),
     ],
   }
 }
@@ -92,7 +93,7 @@ const retirementEditPaths: Record<Screen, string> = { dashboard: '/retirement-bu
 
 function screenFromPath(path: string): Screen { if (path === '/retirement-builder') return 'dashboard'; if (path === '/jobs/new' || path === '/jobs/edit/general') return 'general'; if (path === '/jobs/new/schedule' || path === '/jobs/edit/schedule') return 'schedule'; if (path === '/jobs/new/mapping' || path === '/jobs/edit/mapping') return 'mapping'; if (path === '/jobs/new/wage-mappings' || path === '/jobs/edit/wage-mappings') return 'wage-mappings'; if (path === '/jobs/new/subscriptions' || path === '/jobs/edit/subscriptions') return 'subscriptions'; return 'placeholder' }
 
-function SearchableSelect({
+export function SearchableSelect({
   options, optionLabels, defaultValue = '', value: controlledValue, onValueChange, ariaLabel, errorId,
   clearLabel, allowCustom = false, includeSavedOption = true, canAddCustom, searchPlaceholder, optionsLoading, optionsError, placeholder = placeholderFormat,
 }: {
@@ -164,12 +165,13 @@ function SearchableSelect({
 
 const subscriptionEmails = (row: Subscription) => [...new Set([...emailAddresses(row.email), ...emailAddresses(row.emailDraft ?? '')])]
 
-function EmailTagsInput({ value, draft, onChange, ariaLabel, validate }: {
+export function EmailTagsInput({ value, draft, onChange, ariaLabel, validate, errorId: externalErrorId }: {
   value: string
   draft: string
   onChange: (email: string, draft: string) => void
   ariaLabel: string
   validate: boolean
+  errorId?: string
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const errorId = useId()
@@ -213,8 +215,8 @@ function EmailTagsInput({ value, draft, onChange, ariaLabel, validate }: {
           }}
           onBlur={() => addEmails(draft)}
           aria-label={ariaLabel}
-          aria-invalid={invalid}
-          aria-describedby={invalid ? errorId : undefined}
+          aria-invalid={invalid || !!externalErrorId}
+          aria-describedby={[externalErrorId, invalid ? errorId : undefined].filter(Boolean).join(' ') || undefined}
           placeholder="Enter email address and press Enter"
         />
       </div>
@@ -252,6 +254,9 @@ function readCreateAttempt(createAttemptKey: string): CreateAttempt | null {
 
 export default function App({ userEmail }: { userEmail: string }) {
   const location = useLocation()
+  if (location.pathname === '/process-validator' || location.pathname.startsWith('/process-validator/')) {
+    return <ProcessValidator userEmail={userEmail} Sidebar={Sidebar} Select={SearchableSelect} Emails={EmailTagsInput} />
+  }
   const kind: BuilderKind = location.pathname.startsWith('/payroll-builder') ? 'payroll-builder' : 'retirement-builder'
   return <BuilderApp key={kind} kind={kind} userEmail={userEmail} />
 }
@@ -638,7 +643,7 @@ function MenuIcon({ name }: { name: SideIcon }) {
     <path d="m17 4 4 4" />
   </svg>
 }
-function Sidebar({ builderTitle, active, onNavigate, onNavigatePath }: { builderTitle: string; active: Screen; onNavigate: (screen: Screen) => void; onNavigatePath: (path: string) => void }) {
+export function Sidebar({ builderTitle, active, onNavigate, onNavigatePath }: { builderTitle: string; active: Screen; onNavigate: (screen: Screen) => void; onNavigatePath: (path: string) => void }) {
   return <aside className="sidebar" role="navigation" aria-label="Main navigation">{navigation.map(([icon, label]) => {
     const current = label === builderTitle && active !== 'placeholder'
     return <button className={`nav-item ${current ? 'active' : ''}`} key={label} aria-label={label} title={label} aria-current={current ? 'page' : undefined}

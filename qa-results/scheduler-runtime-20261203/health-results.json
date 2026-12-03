@@ -1,0 +1,8 @@
+[
+  {
+    "id": "RT-HEALTH-INCOMPLETE-METADATA",
+    "status": "failed",
+    "detail": "AssertionError('status=running; incomplete execution metadata was not flagged')",
+    "seconds": 0.004
+  }
+]
