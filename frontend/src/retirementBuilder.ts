@@ -95,6 +95,14 @@ export function displayJobStatus(status?: string | null) {
   }
 }
 
+export function displayScheduledJobStatus(status?: string | null, scheduled?: { generation: string; delivery?: string | null }) {
+  const current = displayJobStatus(status)
+  if (!scheduled) return current
+  const generation = ({ complete: 'complete', generated: 'complete', generating: 'running', retry_generation: 'retry pending', review_required: 'needs review', skipped: 'skipped' } as Record<string, string>)[scheduled.generation] ?? scheduled.generation
+  const delivery = ({ accepted: 'SMTP accepted', pending: 'pending', disabled: 'disabled', not_required: 'not required', review_required: 'needs review' } as Record<string, string>)[scheduled.delivery ?? ''] ?? 'not attempted'
+  return `${current} · Last scheduled: generation ${generation}; email ${delivery}`
+}
+
 export function displayRunTime(hour?: string, minute?: string, meridiem?: string) {
   return hour && minute
     ? [`${hour}:${minute.padStart(2, '0')}`, meridiem].filter(Boolean).join(' ')

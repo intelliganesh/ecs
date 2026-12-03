@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "committedPendingRunId": 301,
+  "snapshotCountBefore": 1,
+  "snapshotCountPending": 2,
+  "snapshotCountAfter": 2,
+  "smtpAttempts": 2,
+  "smtpAccepted": 1,
+  "newSnapshotsDuringRecovery": 0,
+  "processedFlag": "Y",
+  "realDatabase": true,
+  "instancesPerPhase": 2
+}

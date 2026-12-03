@@ -16,6 +16,7 @@ from app.db import check_database_connection, get_db
 from app.report_scheduler import start_scheduler
 from app.routers.retirement_builder import router as retirement_builder_router
 from app.routers.payroll_builder import router as payroll_builder_router
+from app.routers.process_validator import router as process_validator_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -38,11 +39,18 @@ app.add_middleware(
 install_error_handlers(app)
 app.include_router(retirement_builder_router, prefix=settings.api_v1_prefix)
 app.include_router(payroll_builder_router, prefix=settings.api_v1_prefix)
+app.include_router(process_validator_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/health", tags=["health"])
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "backend"}
+
+
+@app.get("/health/scheduler", tags=["health"])
+def scheduler_health_status():
+    from app.scheduler_health import scheduler_health
+    return scheduler_health(settings)
 
 
 @app.get("/health/db", tags=["health"])

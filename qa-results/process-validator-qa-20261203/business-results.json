@@ -1,0 +1,58 @@
+[
+  {
+    "id": "TC085",
+    "title": "Original medical/optout SQL with fictional positive and four exclusion fixtures",
+    "status": "Passed",
+    "seconds": 1.095,
+    "error": null
+  },
+  {
+    "id": "TC092",
+    "title": "Inactive employee excluded from active-employee medical audit",
+    "status": "Failed",
+    "seconds": 0.228,
+    "error": "{'expected': 'Inactive employee excluded by rule description', 'actual': [['QA261203A', 'Tester', 'Avery', 'T', 'QA261203MED', 'Fictional Medical', '2026-01-01', '125.00', '2026-01-01', None, 'CLID=QA261203CL']]}"
+  },
+  {
+    "id": "TC093",
+    "title": "Existing SQL date and enrollment-client omissions observed with fictional fixture",
+    "status": "Passed",
+    "seconds": 0.833,
+    "error": null
+  },
+  {
+    "id": "TC094",
+    "title": "Changed non-key amount is suppressed under existing key-based comparison",
+    "status": "Passed",
+    "seconds": 0.657,
+    "error": null
+  },
+  {
+    "id": "TC105",
+    "title": "Send stays bound to recipient displayed in preview",
+    "status": "Failed",
+    "seconds": 1.35,
+    "error": "{'expected': 'previewed recipient', 'actualEnvelope': ['qa-changed@example.invalid', 'qa-cc@example.invalid']}"
+  },
+  {
+    "id": "TC107",
+    "title": "Procedure contract failure propagated without SMTP or committed flag change",
+    "status": "Passed",
+    "seconds": 0.065,
+    "error": null
+  },
+  {
+    "id": "TC108",
+    "title": "Procedure timeout after QA flag update rolls back atomically",
+    "status": "Passed",
+    "seconds": 0.073,
+    "error": null
+  },
+  {
+    "id": "TC104",
+    "title": "Previously processed result is not sent again without new pending snapshot",
+    "status": "Passed",
+    "seconds": 1.417,
+    "error": null
+  }
+]

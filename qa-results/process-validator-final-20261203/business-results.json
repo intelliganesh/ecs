@@ -1,0 +1,44 @@
+[
+  {
+    "id": "TC085",
+    "title": "Original medical/optout SQL with fictional positive and four exclusion fixtures",
+    "status": "Passed",
+    "seconds": 0.232,
+    "error": null
+  },
+  {
+    "id": "TC093",
+    "title": "Existing SQL date and enrollment-client omissions observed with fictional fixture",
+    "status": "Passed",
+    "seconds": 0.068,
+    "error": null
+  },
+  {
+    "id": "TC094",
+    "title": "Changed non-key amount is suppressed under existing key-based comparison",
+    "status": "Passed",
+    "seconds": 0.471,
+    "error": null
+  },
+  {
+    "id": "TC107",
+    "title": "Procedure contract failure propagated without SMTP or committed flag change",
+    "status": "Passed",
+    "seconds": 0.044,
+    "error": null
+  },
+  {
+    "id": "TC108",
+    "title": "Procedure timeout after QA flag update rolls back atomically",
+    "status": "Passed",
+    "seconds": 0.045,
+    "error": null
+  },
+  {
+    "id": "TC104",
+    "title": "Previously processed result is not sent again without new pending snapshot",
+    "status": "Passed",
+    "seconds": 0.827,
+    "error": null
+  }
+]

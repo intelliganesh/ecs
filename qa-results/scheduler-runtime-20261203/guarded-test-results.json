@@ -1,0 +1,58 @@
+[
+  {
+    "group": "test_scheduler_hardening.py",
+    "executed": 41,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 3.036
+  },
+  {
+    "group": "test_report_scheduler.py",
+    "executed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.226
+  },
+  {
+    "group": "test_retirement*.py",
+    "executed": 173,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 1.46
+  },
+  {
+    "group": "test_payroll_builder.py",
+    "executed": 33,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.394
+  },
+  {
+    "group": "test_process_validator*.py",
+    "executed": 41,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.233
+  },
+  {
+    "group": "test_error_logging.py",
+    "executed": 9,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.074
+  },
+  {
+    "group": "test_report_extensions.py",
+    "executed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.21
+  }
+]

@@ -1,0 +1,96 @@
+{
+  "runIdentifier": "ESC-QA-20261203T110726-27c49",
+  "scheduledAtKolkata": "2026-12-03T16:37:28.995936+05:30",
+  "modules": {
+    "process-validator": {
+      "acceptedMessages": 1,
+      "expectedMessages": 1,
+      "simulatedProcessedFlag": "Y",
+      "scope": "real notification renderer/SMTP; in-memory DB/SP adapter, no real processed flag update",
+      "attachmentsExpected": false
+    },
+    "payroll": {
+      "acceptedMessages": 2,
+      "expectedMessages": 2,
+      "scope": "existing report-mail function scheduled by isolated APScheduler; configurable builder_name includes QA identifier; not DB/SP end-to-end",
+      "attachmentsExpected": true
+    },
+    "retirement": {
+      "acceptedMessages": 2,
+      "expectedMessages": 2,
+      "scope": "existing report-mail function scheduled by isolated APScheduler; configurable builder_name includes QA identifier; not DB/SP end-to-end",
+      "attachmentsExpected": true
+    }
+  },
+  "messages": [
+    {
+      "module": "retirement",
+      "envelope": [
+        "test@yopmail.com"
+      ],
+      "to": "test@yopmail.com",
+      "cc": "",
+      "subject": "Your Retirement Builder Fictional ESC-QA-20261203T110726-27c49 report is ready",
+      "attempted": true,
+      "accepted": true,
+      "refusedCount": 0
+    },
+    {
+      "module": "payroll",
+      "envelope": [
+        "test@yopmail.com"
+      ],
+      "to": "test@yopmail.com",
+      "cc": "",
+      "subject": "Your Payroll Builder Fictional ESC-QA-20261203T110726-27c49 report is ready",
+      "attempted": true,
+      "accepted": true,
+      "refusedCount": 0
+    },
+    {
+      "module": "process-validator",
+      "envelope": [
+        "test@yopmail.com",
+        "new@yopmail.com"
+      ],
+      "to": "test@yopmail.com",
+      "cc": "new@yopmail.com",
+      "subject": "Fictional Process Validator ESC-QA-20261203T110726-27c49",
+      "attempted": true,
+      "accepted": true,
+      "refusedCount": 0
+    },
+    {
+      "module": "payroll",
+      "envelope": [
+        "new@yopmail.com"
+      ],
+      "to": "new@yopmail.com",
+      "cc": "",
+      "subject": "Your Payroll Builder Fictional ESC-QA-20261203T110726-27c49 report is ready",
+      "attempted": true,
+      "accepted": true,
+      "refusedCount": 0
+    },
+    {
+      "module": "retirement",
+      "envelope": [
+        "new@yopmail.com"
+      ],
+      "to": "new@yopmail.com",
+      "cc": "",
+      "subject": "Your Retirement Builder Fictional ESC-QA-20261203T110726-27c49 report is ready",
+      "attempted": true,
+      "accepted": true,
+      "refusedCount": 0
+    }
+  ],
+  "schedulerStopped": true,
+  "realDatabaseConnections": 0,
+  "allowlist": [
+    "new@yopmail.com",
+    "test@yopmail.com"
+  ],
+  "inboxReceipt": "not yet verified",
+  "normalBackendStarted": false
+}

@@ -26,6 +26,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
+from app.scheduler_runtime import database_timeout, database_cursor, is_database_timeout
 from app.db import engine
 from app.report_files import publish_report, report_directory
 from app.report_mail import ReportEmailDelivery, send_subscribed_reports
@@ -278,6 +279,8 @@ def list_jobs():
             formats = shared._file_formats(connection)
         result = []
         for row in rows:
+            from app.scheduler_state import latest_job_status
+            scheduled_status = latest_job_status(get_settings(), 'payroll', row['jobid'])
             # Avoid the retirement module's in-progress map: IDs can overlap.
             hour, minute = row.get("schedule_hr"), row.get("schedule_min")
             result.append({**row, "id": row["jobid"], "general": {
@@ -288,7 +291,8 @@ def list_jobs():
                 "week": shared._week_label(row.get("ScheduleWeek")),
                 "hour": "" if hour is None else str(hour), "minute": "" if minute is None else f"{minute:02d}",
                 "meridiem": row.get("schedules_session") or ""},
-                "Job_Last_Status": "In Progress" if row["jobid"] in _running else row.get("Job_Last_Status")})
+                "Job_Last_Status": "In Progress" if row["jobid"] in _running else row.get("Job_Last_Status"),
+                **({'scheduledStatus': scheduled_status} if scheduled_status is not None else {})})
         return result
     except SQLAlchemyError as exc:
         raise HTTPException(503, "Unable to load Payroll Builder jobs.") from exc
@@ -591,11 +595,10 @@ def update_job(job_id: int, payload: PayrollJobInput):
 
 def _load_source(connection, job, dates, *, scheduled=False):
     schema, procedure = get_settings().payroll_report_procedure.split(".")
-    cursor = connection.connection.cursor()
     result_sets, count = [], 0
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer)
-    try:
+    with database_cursor(connection, get_settings().scheduler_db_timeout_seconds) as cursor:
         cursor.execute(f"EXEC [{schema}].[{procedure}] @client_id=?, @paystartdate=?, @payenddate=?, @runType=?",
                        job.id, dates.start, dates.end, "S" if scheduled else "A")
         while True:
@@ -615,8 +618,6 @@ def _load_source(connection, job, dates, *, scheduled=False):
                 result_sets.append(ProcedureResultSet(columns, tuple(rows)))
             if not cursor.nextset():
                 break  # Drain trailing history writes and surface their errors.
-    finally:
-        cursor.close()
     if not result_sets or len(buffer.getvalue().encode()) > MAX_SOURCE_BYTES:
         raise InvalidRun("The payroll procedure returned no usable result or exceeded the source limit.")
     return ProcedureSource(tuple(result_sets))
@@ -661,6 +662,8 @@ def _attempt_run(connection, job, dates, settings, resources, *, scheduled=False
             resources.enter_context(attempt.pop_all())
         return result
     except (InvalidRun, SQLAlchemyError, OdbcError, OSError) as exc:
+        if connection.invalidated is True or is_database_timeout(exc):
+            raise  # Roll back/discard; do not write history on a failed session.
         message = str(exc)[:255] if isinstance(exc, InvalidRun) else "Unable to complete the payroll report."
         _record_status(connection, job.id, "Failed", message, **({"scheduled": True} if scheduled else {}))
         return exc
@@ -673,7 +676,7 @@ def _run_job(job_id, dates):
             raise HTTPException(409, "This payroll job is already running.")
         _running.add(job_id)
     try:
-        with ExitStack() as resources, engine.begin() as connection:
+        with ExitStack() as resources, engine.begin() as connection, database_timeout(connection, settings.scheduler_db_timeout_seconds):
             if connection.execute(LOCK_JOB, {"jobid": job_id}).scalar_one_or_none() is None:
                 raise HTTPException(404, "Payroll Builder job not found.")
             job = _read_job(connection, job_id)

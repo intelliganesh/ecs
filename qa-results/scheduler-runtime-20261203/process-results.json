@@ -1,0 +1,38 @@
+[
+  {
+    "id": "RT-TWO-PROCESSES",
+    "status": "passed",
+    "detail": {
+      "separateProcesses": 2,
+      "generations": 1,
+      "scope": "shared-filesystem slot pipeline; not full SQL-connected backend instances"
+    },
+    "seconds": 1.29
+  },
+  {
+    "id": "RT-KILLED-PROCESS",
+    "status": "passed",
+    "detail": {
+      "terminatedProcess": true,
+      "recovery": "review_required",
+      "automaticReplay": false
+    },
+    "seconds": 0.868
+  },
+  {
+    "id": "RT-DISABLED-AUDIT-RECOVERY",
+    "status": "failed",
+    "detail": "AssertionError('Disabled audit still invokes automatic notification recovery')",
+    "seconds": 0.013
+  },
+  {
+    "id": "RT-CONCURRENT-CLAIM-RETEST",
+    "status": "passed",
+    "detail": {
+      "requests": 20,
+      "generations": 1,
+      "restartDuplicate": false
+    },
+    "seconds": 0.123
+  }
+]

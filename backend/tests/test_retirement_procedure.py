@@ -357,14 +357,18 @@ class ProcedureFileTests(TestCase):
     def test_scheduled_entry_passes_s_through_to_configured_procedure_loader(self):
         report_job = job()
         now = datetime(2026, 11, 19, 10, tzinfo=UTC)
-        settings = Settings(_env_file=None)
+        settings = Settings(_env_file=None, scheduler_enabled=True)
         with TemporaryDirectory() as directory, \
                 patch("app.report_scheduler.report_directory", return_value=Path(directory)), \
                 patch("app.report_scheduler.engine") as engine, \
+                patch("app.report_scheduler.datetime", wraps=datetime) as clock, \
                 patch("app.report_scheduler._read_full_job", return_value=report_job), \
                 patch("app.report_scheduler._attempt_report_run") as attempt, \
                 patch("app.report_scheduler.send_subscribed_reports"), \
                 patch.object(rb, "load_payroll_source") as load:
+            settings.report_output_dir = Path(directory)
+            settings.scheduler_state_dir = Path(directory) / "state"
+            clock.now.return_value = now
             connection = engine.begin.return_value.__enter__.return_value
             locked = Mock()
             locked.scalar_one_or_none.return_value = 60
@@ -375,6 +379,8 @@ class ProcedureFileTests(TestCase):
             connection.execute.side_effect = [locked, schedule]
             def execute(conn, saved_job, read_source, *args, **kwargs):
                 read_source(saved_job)
+                args[0].mkdir(parents=True, exist_ok=True)
+                (args[0] / ".complete").write_text("")
                 return Mock(rowCount=0), []
             attempt.side_effect = execute
             _run_scheduled_job(settings, 60, now, now)

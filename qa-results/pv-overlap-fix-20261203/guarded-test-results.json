@@ -1,0 +1,82 @@
+[
+  {
+    "group": "test_audit_execution_outcomes.py",
+    "executed": 12,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.164
+  },
+  {
+    "group": "test_database_timeout_cleanup.py",
+    "executed": 19,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.173
+  },
+  {
+    "group": "test_scheduler_safety_fixes.py",
+    "executed": 16,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.133
+  },
+  {
+    "group": "test_scheduler_hardening.py",
+    "executed": 41,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 3.757
+  },
+  {
+    "group": "test_report_scheduler.py",
+    "executed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.06
+  },
+  {
+    "group": "test_retirement*.py",
+    "executed": 173,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 1.296
+  },
+  {
+    "group": "test_payroll_builder.py",
+    "executed": 33,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.433
+  },
+  {
+    "group": "test_process_validator*.py",
+    "executed": 41,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.274
+  },
+  {
+    "group": "test_error_logging.py",
+    "executed": 9,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.075
+  },
+  {
+    "group": "test_report_extensions.py",
+    "executed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 0.298
+  }
+]

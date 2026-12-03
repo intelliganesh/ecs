@@ -141,3 +141,28 @@ test('existing payroll mapping controls remain editable even with an old locked 
   assert.doesNotMatch(html, /disabled=""[^>]*aria-label="Delete Wages mapping"/)
   assert.match(html, />Add Dataset</)
 })
+
+test('Process Validator listing has four business columns while loading', () => {
+  const html = render('/process-validator')
+  assert.match(html, /<h1>Process Validator<\/h1>/)
+  assert.match(html, /aria-label="Process Validator"[^>]*aria-current="page"/)
+  assert.match(html, /Loading Audit Cases/)
+  const headers = html.match(/<thead>(.*?)<\/thead>/s)[1]
+  assert.equal((headers.match(/<th /g) ?? []).length, 5)
+  for (const label of ['Audit Name', 'Mail Subject', 'Frequency', 'Status']) assert.ok(headers.includes(label))
+  assert.doesNotMatch(headers, /Actions/)
+  for (const button of ['Edit', 'Run']) assert.match(html, new RegExp(`disabled=""[^>]*>${button}</button>`))
+  assert.doesNotMatch(html, /Active Jobs|Template|Step 1:/)
+})
+
+test('Process Validator Add and Edit layouts show nine fields while loading', () => {
+  for (const [path, title] of [['new', 'Add Audit Case'], ['edit', 'Edit Audit Case']]) {
+    const html = render(`/process-validator/audit-cases/${path}`)
+    assert.ok(html.includes(title))
+    for (const field of ['auditName', 'description', 'emailSubject', 'emailBody', 'sqlKey', 'sqlStatement']) assert.ok(html.includes(`name="${field}"`))
+    for (const label of ['Frequency', 'To email address', 'CC email address']) assert.ok(html.includes(`aria-label="${label}"`))
+    assert.match(html, /Use numbered placeholders such as #3/)
+    assert.match(html, /disabled="" aria-busy="false">Save/)
+    assert.doesNotMatch(html, /Build Frequency|Execution Time|Timezone|History/)
+  }
+})

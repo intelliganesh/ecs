@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RT-PV-SMTP-RECOVERY",
+    "status": "passed",
+    "detail": {
+      "generations": 1,
+      "simulatedProcessedAcknowledgements": [
+        1701
+      ],
+      "localSmtpAccepted": 1,
+      "duplicateRecoveryEmails": 0,
+      "state": "complete"
+    },
+    "seconds": 0.52
+  },
+  {
+    "id": "RT-HEALTH-INCOMPLETE-METADATA",
+    "status": "passed",
+    "detail": "degraded",
+    "seconds": 0.003
+  }
+]

@@ -1,0 +1,219 @@
+{
+  "scenarioGroups": 12,
+  "passed": 7,
+  "failed": 1,
+  "blocked": 4,
+  "soakSeconds": 600.5,
+  "sqlSessionRanges": {
+    "ESC_DEPLOY_QA_A-restarted": {
+      "minimum": 2,
+      "maximum": 2,
+      "first": 2,
+      "last": 2
+    },
+    "ESC_DEPLOY_QA_B-restarted": {
+      "minimum": 2,
+      "maximum": 3,
+      "first": 2,
+      "last": 3
+    }
+  },
+  "cases": [
+    {
+      "id": "DEP-01-two-real-backends-deduplicate",
+      "status": "passed",
+      "detail": {
+        "counts": {
+          "auditRows": 1,
+          "auditFlags": [
+            "Y"
+          ],
+          "payrollHistory": [
+            {
+              "Job_Last_Status": "Success",
+              "Job_Last_Message": "Generated 2 rows."
+            }
+          ]
+        },
+        "instancePids": [
+          56622,
+          56676
+        ],
+        "payrollSpExecutions": 1,
+        "realDatabase": true
+      },
+      "seconds": 0.506
+    },
+    {
+      "id": "DEP-02-retirement-synthetic-shared-state",
+      "status": "passed",
+      "detail": {
+        "syntheticGenerations": 1,
+        "instances": 2,
+        "actualRetirementSP": "blocked, never invoked"
+      },
+      "seconds": 0.194
+    },
+    {
+      "id": "DEP-03-committed-restart-replay",
+      "status": "passed",
+      "detail": {
+        "sameCommittedRunId": 179,
+        "cachedAcrossProcessRestart": true,
+        "noNewScheduledRows": true,
+        "noNewMail": true,
+        "counts": {
+          "auditRows": 1,
+          "auditFlags": [
+            "Y"
+          ],
+          "payrollHistory": [
+            {
+              "Job_Last_Status": "Success",
+              "Job_Last_Message": "Generated 2 rows."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "DEP-04-payroll-real-manual-scheduled-overlap",
+      "status": "passed",
+      "detail": {
+        "manualAndScheduledResponses": [
+          200,
+          200
+        ],
+        "serializedRealSqlCalls": 2,
+        "events": [
+          {
+            "event": "payroll_sp_start",
+            "actor": "A-restarted",
+            "pid": 56820,
+            "at": 1796300406.5569541,
+            "jobId": 8
+          },
+          {
+            "event": "payroll_sp_end",
+            "actor": "A-restarted",
+            "pid": 56820,
+            "at": 1796300406.586665,
+            "jobId": 8
+          },
+          {
+            "event": "payroll_sp_start",
+            "actor": "B-restarted",
+            "pid": 56874,
+            "at": 1796300406.662166,
+            "jobId": 8
+          },
+          {
+            "event": "payroll_sp_end",
+            "actor": "B-restarted",
+            "pid": 56874,
+            "at": 1796300406.7214808,
+            "jobId": 8
+          }
+        ]
+      },
+      "seconds": 1.253
+    },
+    {
+      "id": "DEP-05-audit-real-manual-scheduled-overlap",
+      "status": "failed",
+      "detail": "AssertionError('Known not-started 409 was marked outcome-uncertain/review_required')",
+      "seconds": 2.764
+    },
+    {
+      "id": "DEP-06-ten-minute-load-soak",
+      "status": "passed",
+      "detail": {
+        "seconds": 600.5,
+        "iterations": 120,
+        "httpRunRequests": 240,
+        "committedSnapshotRows": 121,
+        "rssRangeKiBAfterWarmup": [
+          68172,
+          84440
+        ],
+        "threadRangeAfterWarmup": [
+          9,
+          9
+        ],
+        "failures": 0,
+        "thresholds": "64MiB RSS range and <12 thread rows after first third; bounded QA criteria, not production SLA"
+      },
+      "seconds": 600.476
+    },
+    {
+      "id": "DEP-07-committed-pending-delivery-restart",
+      "status": "passed",
+      "detail": {
+        "status": "passed",
+        "committedPendingRunId": 301,
+        "snapshotCountBefore": 1,
+        "snapshotCountPending": 2,
+        "snapshotCountAfter": 2,
+        "smtpAttempts": 2,
+        "smtpAccepted": 1,
+        "newSnapshotsDuringRecovery": 0,
+        "processedFlag": "Y",
+        "realDatabase": true,
+        "instancesPerPhase": 2
+      }
+    },
+    {
+      "id": "DEP-08-resource-stability",
+      "status": "passed",
+      "detail": {
+        "sqlSessionRanges": {
+          "ESC_DEPLOY_QA_A-restarted": {
+            "minimum": 2,
+            "maximum": 2,
+            "first": 2,
+            "last": 2
+          },
+          "ESC_DEPLOY_QA_B-restarted": {
+            "minimum": 2,
+            "maximum": 3,
+            "first": 2,
+            "last": 3
+          }
+        },
+        "memoryAndThreads": "See DEP-06 and soak-samples.json; no unbounded growth observed during 600-second run"
+      }
+    },
+    {
+      "id": "BL-09",
+      "status": "blocked",
+      "detail": {
+        "scenario": "Deployment configuration/business readiness",
+        "reason": "Non-daily time and biweekly anchor are unset; legacy monthly date and timezone parity need decisions; approved shared-state/module enablement configuration remains required."
+      }
+    },
+    {
+      "id": "BL-10",
+      "status": "blocked",
+      "detail": {
+        "scenario": "Real Retirement SP multi-instance and overlap",
+        "reason": "Known hardcoded Syd dependency; never executed or redirected."
+      }
+    },
+    {
+      "id": "BL-11",
+      "status": "blocked",
+      "detail": {
+        "scenario": "Cross-host/network filesystem and Windows coordination",
+        "reason": "Only same-host macOS/POSIX shared-folder coordination was available."
+      }
+    },
+    {
+      "id": "BL-12",
+      "status": "blocked",
+      "detail": {
+        "scenario": "Production-duration soak/capacity certification",
+        "reason": "A 10-minute bounded soak was executed; production-duration workload and acceptance criteria remain unestablished."
+      }
+    }
+  ]
+}

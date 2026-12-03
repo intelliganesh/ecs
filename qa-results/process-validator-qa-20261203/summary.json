@@ -1,0 +1,22 @@
+{
+  "catalogCases": 146,
+  "executedToVerdict": 117,
+  "counts": {
+    "Passed": 107,
+    "Failed": 10,
+    "Blocked": 26,
+    "Not Executed": 3
+  },
+  "supportingChecks": {
+    "backendMockedPassed": 30,
+    "frontendSSRPVPASSED": 2,
+    "unrelatedFrontendSkipped": 9
+  },
+  "timings": {
+    "requestCount": 398,
+    "medianMs": 13.07,
+    "p95Ms": 531.18,
+    "maxMs": 2214.42,
+    "definition": "ASGI request duration including actual local DB work and fault simulations; not browser/network SLA, not a load test."
+  }
+}

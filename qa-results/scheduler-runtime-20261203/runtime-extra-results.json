@@ -1,0 +1,122 @@
+[
+  {
+    "id": "RT-BURST-RESCAN",
+    "status": "passed",
+    "detail": {
+      "jobs": 9,
+      "workersPerModule": 1,
+      "discovery": "actual APScheduler callbacks advanced repeatedly",
+      "allComplete": true
+    },
+    "seconds": 1.268
+  },
+  {
+    "id": "RT-FAULT-retirement-rejected",
+    "status": "passed",
+    "detail": {
+      "fault": "rejected",
+      "module": "retirement",
+      "state": "complete",
+      "externalDatabase": false
+    },
+    "seconds": 0.08
+  },
+  {
+    "id": "RT-FAULT-retirement-uncertain",
+    "status": "passed",
+    "detail": {
+      "fault": "uncertain",
+      "module": "retirement",
+      "state": "review_required",
+      "externalDatabase": false
+    },
+    "seconds": 0.047
+  },
+  {
+    "id": "RT-FAULT-retirement-incomplete",
+    "status": "passed",
+    "detail": {
+      "fault": "incomplete",
+      "module": "retirement",
+      "state": "review_required",
+      "externalDatabase": false
+    },
+    "seconds": 0.009
+  },
+  {
+    "id": "RT-FAULT-retirement-timeout",
+    "status": "passed",
+    "detail": {
+      "fault": "timeout",
+      "module": "retirement",
+      "state": "complete",
+      "externalDatabase": false
+    },
+    "seconds": 0.055
+  },
+  {
+    "id": "RT-FAULT-payroll-rejected",
+    "status": "passed",
+    "detail": {
+      "fault": "rejected",
+      "module": "payroll",
+      "state": "complete",
+      "externalDatabase": false
+    },
+    "seconds": 0.104
+  },
+  {
+    "id": "RT-FAULT-payroll-uncertain",
+    "status": "passed",
+    "detail": {
+      "fault": "uncertain",
+      "module": "payroll",
+      "state": "review_required",
+      "externalDatabase": false
+    },
+    "seconds": 0.048
+  },
+  {
+    "id": "RT-FAULT-payroll-incomplete",
+    "status": "passed",
+    "detail": {
+      "fault": "incomplete",
+      "module": "payroll",
+      "state": "review_required",
+      "externalDatabase": false
+    },
+    "seconds": 0.008
+  },
+  {
+    "id": "RT-FAULT-payroll-timeout",
+    "status": "passed",
+    "detail": {
+      "fault": "timeout",
+      "module": "payroll",
+      "state": "complete",
+      "externalDatabase": false
+    },
+    "seconds": 0.055
+  },
+  {
+    "id": "RT-MANUAL-PV-RAPID-REQUESTS",
+    "status": "failed",
+    "detail": "AssertionError('5 snapshots from five overlapping requests; no application request deduplication')",
+    "seconds": 0.003
+  },
+  {
+    "id": "RT-HEALTH-FAILURE-ISOLATION",
+    "status": "passed",
+    "detail": {
+      "healthyModuleContinued": true,
+      "health": "degraded"
+    },
+    "seconds": 0.002
+  },
+  {
+    "id": "RT-DRIVER-TIMEOUT-RESTORE",
+    "status": "passed",
+    "detail": "driver timeout restored after exception; no real driver cancellation tested",
+    "seconds": 0.0
+  }
+]

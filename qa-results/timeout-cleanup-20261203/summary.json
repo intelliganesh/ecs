@@ -1,0 +1,31 @@
+{
+  "fix": "RT-NEW-01 fixed",
+  "backendTestsPassed": 345,
+  "newTimeoutTestsPassed": 19,
+  "controlledSchedulerRuntimePassed": 31,
+  "realTimeoutTransactionCasesPassed": 2,
+  "realTimeoutWorkerModulesPassed": 3,
+  "actualLocalProcedureRegression": {
+    "payroll": "complete",
+    "processValidator": "complete",
+    "retirement": "blocked: legacy Syd reference"
+  },
+  "protectedFileHashesUnchanged": {
+    "backend/query.brl": true,
+    "backend/.env": true,
+    "backend/.env.example": true
+  },
+  "localColumnsAndModuleDefinitionsUnchanged": true,
+  "sourceFilesChanged": [
+    "backend/app/process_validator_run.py",
+    "backend/app/process_validator_notifications.py",
+    "backend/app/payroll_source.py",
+    "backend/app/scheduler_runtime.py",
+    "backend/app/routers/retirement_builder.py",
+    "backend/app/routers/payroll_builder.py"
+  ],
+  "realEmailsSent": 0,
+  "normalBackendStarted": false,
+  "liveSchedulingActivated": false,
+  "testServicesStopped": true
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "RT-HTTP-PV-RAPID-REQUESTS",
+    "status": "failed",
+    "detail": "AssertionError('Five concurrent HTTP requests created 5 snapshots')",
+    "seconds": 0.162
+  },
+  {
+    "id": "RT-PV-POSTSAVE-NOTIFICATION-DB-FAILURE",
+    "status": "failed",
+    "detail": "SQLAlchemyError('controlled DB failure opening notification transaction')",
+    "seconds": 0.001
+  }
+]
