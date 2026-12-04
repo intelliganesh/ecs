@@ -15,6 +15,19 @@ def build_report(job, source):
 
 
 class RetirementResultsTests(TestCase):
+    def test_missing_decimal_amounts_export_as_zero_without_filling_other_fields(self):
+        job = RetirementBuilderJob.model_validate({
+            "id": 1, "general": {"fileName": "Amounts", "fileFormat": "CSV"},
+            "mapping": {"includeHeader": False, "rows": [
+                {"field": "Amount", "format": "0.00 - Decimal"},
+                {"field": "Client ID", "format": "0 - Integer"},
+                {"field": "Pay Date", "format": "YYYY-MM-DD"},
+                {"field": "Notes", "format": "Uppercase"},
+            ]},
+        })
+        report, = build_report_files(job, b"Amount,Client ID,Pay Date,Notes\n,,,\n25.50,252,2026-12-04,Kept\n")
+        self.assertEqual(report.csv, "0.00,,,\r\n25.50,252,2026-12-04,KEPT\r\n")
+
     def test_delimited_source_rejects_oversized_padding_even_for_empty_values(self):
         for format_name in ("LA", "RA"):
             for value in ("ABC", ""):
@@ -166,7 +179,7 @@ class RetirementResultsTests(TestCase):
             ("$######.##", "0", "$0.00"),
             ("$######.##", "12.3", "$12.30"),
             ("####.####", "0", "0.0000"),
-            ("######.##", "", ""),
+            ("######.##", "", "0.00"),
             ("########", "0", "0"),
             ("########", "9.8", "10"),
             ("XXX-XX-XXXX", "000000000", "000-00-0000"),

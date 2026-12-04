@@ -131,8 +131,7 @@ def _format_values(values: tuple[str, ...], layout: list["MappingRow"]) -> tuple
             continue
         pattern = DATE_FORMATS.get(name)
         if pattern is None:
-            should_format = name in PADDING_FORMATS or (value and _is_value_format(name))
-            formatted[index] = _apply_value_format(value, mapping) if should_format else value
+            formatted[index] = _apply_value_format(value, mapping) if _is_value_format(name) else value
             continue
         if not value:
             formatted[index] = value

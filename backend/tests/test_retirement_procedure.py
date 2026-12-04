@@ -433,10 +433,13 @@ class ProcedurePresentationFormatTests(TestCase):
             rb.MappingRow(field="Fraction", format="######.##"),
             rb.MappingRow(field="Negative", format="######.##"),
             rb.MappingRow(field="Blank", format="######.##"),
-            rb.MappingRow(field="Default", format="######.##", defaultValue="0"),
+            rb.MappingRow(field="Default", format="######.##", defaultValue="7.50"),
             rb.MappingRow(field="Integer", format="########"),
-        ], ("0", "0.00", "25", "25.5", "-25.5", "", "", "0"))
-        self.assertEqual(report.csv, "0.00,0.00,25.00,25.50,-25.50,,0.00,0\r\n")
+            rb.MappingRow(field="ID", format="0 - Integer"),
+            rb.MappingRow(field="Date", format="YYYY-MM-DD"),
+            rb.MappingRow(field="Text", format="Uppercase"),
+        ], ("0", "0.00", "25", "25.5", "-25.5", "", "", "0", "", "", ""))
+        self.assertEqual(report.csv, "0.00,0.00,25.00,25.50,-25.50,0.00,7.50,0,,,\r\n")
 
     def test_default_value_replaces_blank_values_only(self):
         report = self.build([

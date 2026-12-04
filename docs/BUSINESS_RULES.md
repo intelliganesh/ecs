@@ -13,6 +13,8 @@ General captures file name/format/naming, description and flags. Schedule captur
 
 The UI configures an export; it is not a payroll tax or retirement-benefit calculator. Numerical aggregation depends on the selected source and existing procedure/query. The backend applies supported output formatting, mapping/default behavior, date filtering for supported sources and serialization. Do not invent calculation formulas from UI labels.
 
+When a field uses a decimal format or a numeric mask with decimal places, a missing value is exported as `0.00` unless its mapping supplies a default. This applies to Retirement Builder and Payroll Builder exports. Missing text, dates, and identifier fields retain their existing empty-field and explicit-default behavior.
+
 H/D/T means Header/Detail/Trailer. Multiple Detail datasets retain independent identity and column order. H/T queries and File Settings are job-level; trailer placement follows the matching dataset. Preserve reserved dataset metadata removal before export and the supported procedure/store-results restrictions in `AGENTS.md`.
 
 File formats: CSV/COMMA `.csv`, PIPE/SEMICOLON/TILDE/FIXED `.txt`, TAB `.tsv`. Filename choices combine file name, client and payday in seven supported nonempty combinations. Normal download uses the server filename; Download Excel converts separately to `.xlsx`. FIXED output preserves positions/widths. These extensions do not guarantee native Excel delimiter recognition.

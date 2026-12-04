@@ -385,15 +385,18 @@ def _format_value(value: str, mapping: "MappingRow") -> str:
             return value
         width = int(significant)
         return value.rjust(width) if name.startswith("RA") else value.ljust(width)
+    mask = NUMERIC_MASK_PATTERN.fullmatch(name)
+    number_format = NUMBER_FORMATS.get(name) if mask is None else (len(mask[2] or ""), "")
+    if number_format and number_format[0] and not value.strip():
+        return "0.00"
     if not value or not name:
         return value
     if name in DATE_FORMATS:
         parsed = _parse_date(value, mapping.field)
         return (DATE_FORMATS[name].replace("YYYY", f"{parsed.year:04d}")
                 .replace("MM", f"{parsed.month:02d}").replace("DD", f"{parsed.day:02d}"))
-    mask = NUMERIC_MASK_PATTERN.fullmatch(name)
-    if name in NUMBER_FORMATS or mask:
-        places, grouping = NUMBER_FORMATS[name] if mask is None else (len(mask[2] or ""), "")
+    if number_format:
+        places, grouping = number_format
         try:
             number = _decimal(value)
             if number.adjusted() >= 1_000:
