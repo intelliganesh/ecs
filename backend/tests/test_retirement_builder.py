@@ -640,7 +640,7 @@ class PayrollQueryTests(TestCase):
         )
         self.assertIn("[Company Name]", query.split("SELECT TOP", 1)[1].split(" FROM ", 1)[0])
         self.assertEqual({file.file_name: file.csv.splitlines()[1] for file in files},
-                         {"101_2026-11-11.csv": "1", "102_2026-11-12.csv": "2"})
+                         {"101-11-11-2026.csv": "1", "102-11-12-2026.csv": "2"})
         self.assertTrue(all(file.client_ids is None for file in files))
 
     def test_run_rejects_a_saved_query_that_does_not_match_the_mappings(self):

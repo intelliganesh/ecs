@@ -605,18 +605,20 @@ Other formats retain the same components and use the extension listed above:
 | --- | --- | --- |
 | File Name | `File Name` | `Payroll.csv` |
 | Client ID | `CLIENT` | `000204.csv` |
-| Payday | `PayDate` | `2026-10-15.csv` |
+| Payday | `PayDate` | `10-15-2026.csv` |
 | File Name + Client ID | `File Name-ClientId` | `Payroll_000204.csv` |
-| File Name + Payday | `File Name-PayDate` | `Payroll_2026-10-15.csv` |
-| Client ID + Payday | `ClientId-PayDate` | `000204_2026-10-15.csv` |
-| File Name + Client ID + Payday | `File Name-ClientId-PayDate` | `Payroll_000204_2026-10-15.csv` |
+| File Name + Payday | `File Name-PayDate` | `Payroll-10-15-2026.csv` |
+| Client ID + Payday | `ClientId-PayDate` | `000204-10-15-2026.csv` |
+| File Name + Client ID + Payday | `File Name-ClientId-PayDate` | `Payroll_000204-10-15-2026.csv` |
 
 Create/update saves use the production spelling in the XML `value` attribute.
 API/dropdown values remain normalized codes (such as `FILENAME_PAYDAY`). Reading
 and rendering also accept existing local codes, production hyphenated values,
 and labels with `+` separators. Existing records need no migration; a later
-authorized Save uses the configured spelling. These setting values do not change
-the underscores between components in actual downloaded filenames.
+authorized Save uses the configured spelling. In generated filenames, an
+automatically included Payday uses `MM-DD-YYYY` and is preceded by a hyphen when
+it follows another component. File Name and Client ID are still joined by an
+underscore.
 
 FILENAME alone creates one report from included data. CLIENT/PAYDAY group by the
 distinct included values/combinations. File count is not necessarily subscription

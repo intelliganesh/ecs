@@ -204,7 +204,7 @@ class RetirementResultsTests(TestCase):
         ):
             with self.subTest(source=source):
                 report, = build_report_files(job, source, source_labels=aliases)
-                self.assertEqual(report.file_name, "008_2026-11-17.csv")
+                self.assertEqual(report.file_name, "008-11-17-2026.csv")
                 self.assertEqual(report.rows[0].values, {"Company": "Exact Company", "Date": "2026-11-17"})
 
     def test_column_headings_and_record_types_use_the_configured_output_delimiter(self):
@@ -268,12 +268,12 @@ class RetirementResultsTests(TestCase):
         cases = (
             ("FILENAME", "File Name", {"Payroll.csv": "CABD"}),
             ("CLIENT", "Client ID", {"0001.csv": "ABD", "0002.csv": "C"}),
-            ("PAYDAY", "Payday", {"2026-11-11.csv": "AD", "2026-11-12.csv": "CB"}),
+            ("PAYDAY", "Payday", {"11-11-2026.csv": "AD", "11-12-2026.csv": "CB"}),
             ("FILENAME_CLIENT", "File Name + Client ID", {"Payroll_0001.csv": "ABD", "Payroll_0002.csv": "C"}),
-            ("FILENAME_PAYDAY", "File Name + Payday", {"Payroll_2026-11-11.csv": "AD", "Payroll_2026-11-12.csv": "CB"}),
-            ("CLIENT_PAYDAY", "Client ID + Payday", {"0001_2026-11-11.csv": "AD", "0001_2026-11-12.csv": "B", "0002_2026-11-12.csv": "C"}),
+            ("FILENAME_PAYDAY", "File Name + Payday", {"Payroll-11-11-2026.csv": "AD", "Payroll-11-12-2026.csv": "CB"}),
+            ("CLIENT_PAYDAY", "Client ID + Payday", {"0001-11-11-2026.csv": "AD", "0001-11-12-2026.csv": "B", "0002-11-12-2026.csv": "C"}),
             ("FILENAME_CLIENT_PAYDAY", "File Name + Client ID + Payday", {
-                "Payroll_0001_2026-11-11.csv": "AD", "Payroll_0001_2026-11-12.csv": "B", "Payroll_0002_2026-11-12.csv": "C",
+                "Payroll_0001-11-11-2026.csv": "AD", "Payroll_0001-11-12-2026.csv": "B", "Payroll_0002-11-12-2026.csv": "C",
             }),
         )
         for code, label, names in cases:
@@ -320,7 +320,7 @@ class RetirementResultsTests(TestCase):
             b"H,,,,Shared header\nD,01,,Employee One,\nD,02,11/11/2026,Employee Two,\n"
             b"T,01,,,Client one trailer\nT,02,,,Client two trailer\n"
         ))
-        self.assertEqual([file.file_name for file in files], ["01_2026-11-11.csv", "02_2026-11-11.csv"])
+        self.assertEqual([file.file_name for file in files], ["01-11-11-2026.csv", "02-11-11-2026.csv"])
         self.assertEqual([file.csv.splitlines()[1] for file in files], ["Shared header", "Shared header"])
         self.assertEqual([file.csv.splitlines()[-1] for file in files], ["Client one trailer", "Client two trailer"])
 

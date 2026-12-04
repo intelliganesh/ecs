@@ -198,7 +198,7 @@ class ProcedureFileTests(TestCase):
         self.assertEqual(lines[1][16:25], "000000000")
         self.assertEqual(report.excel_rows[1], ["Doe, Alex       ", "000000000", "01/02/2020", "    7"])
         self.assertEqual(list(report.rows[1].values.values()), report.excel_rows[1])
-        self.assertEqual(report.file_name, "000719_2026-11-10.txt")
+        self.assertEqual(report.file_name, "000719-11-10-2026.txt")
         self.assertEqual([r.record_type for r in report.rows], ["H", "D"])
 
     def test_fixed_configured_header_detail_and_trailer_keep_separate_widths(self):
@@ -232,7 +232,7 @@ class ProcedureFileTests(TestCase):
         ))
         saved_queries = [row.model_dump() for row in report_job.queryConfiguration]
         report, = build_procedure_report_files(report_job, source, "\t")
-        self.assertEqual(report.file_name, "000719_2026-11-10.csv")
+        self.assertEqual(report.file_name, "000719-11-10-2026.csv")
         self.assertEqual(report.csv, "PAYDATE\tName\r\n11/10/2026\tMIXED CASE\r\n")
         self.assertEqual(list(report.rows[1].values.values()), ["11/10/2026", "MIXED CASE"])
         self.assertEqual([row.model_dump() for row in report_job.queryConfiguration], saved_queries)
@@ -313,8 +313,8 @@ class ProcedureFileTests(TestCase):
         ))
         reports = build_procedure_report_files(job(outputFileNameFormat="CLIENT_PAYDAY"), source, ",")
         self.assertEqual({report.file_name: report.csv for report in reports}, {
-            "101_2026-10-10.csv": "Employee\r\nOne\r\nEnd101\r\n",
-            "102_2026-10-17.csv": "Employee\r\nTwo\r\nEnd102\r\n",
+            "101-10-10-2026.csv": "Employee\r\nOne\r\nEnd101\r\n",
+            "102-10-17-2026.csv": "Employee\r\nTwo\r\nEnd102\r\n",
         })
 
     def test_zero_flag_placeholders_and_empty_details_produce_no_files(self):

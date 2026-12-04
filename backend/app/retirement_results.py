@@ -210,9 +210,15 @@ def _safe_name_part(value: str, byte_limit: int) -> str:
 def _output_name(job: "RetirementBuilderJob", name_format: tuple[str, ...], group: dict[str, str]) -> str:
     base = re.sub(r"\.(csv|txt|tsv)$", "", job.general.fileName.strip(". "), flags=re.IGNORECASE)
     group_parts = {part: _safe_name_part(value, 75) or "_" for part, value in group.items()}
+    if "payday" in name_format:
+        group_parts["payday"] = date.fromisoformat(group["payday"]).strftime("%m-%d-%Y")
     base_limit = 200 - sum(len(value.encode("utf-8")) + 1 for value in group_parts.values())
     group_parts["file name"] = _safe_name_part(base, base_limit) or f"job-{job.id}"
-    name = "_".join(group_parts[part] for part in name_format)
+    first, *remaining = name_format
+    name = group_parts[first]
+    for part in remaining:
+        separator = "-" if part == "payday" else "_"
+        name += separator + group_parts[part]
     if re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", name.split(".")[0]):
         name = f"_{name}"
     return f"{name}{report_extension(job.general.fileFormat)}"

@@ -107,7 +107,7 @@ class ReportExtensionTests(TestCase):
                 for reports in (build_report_files(job, source_csv(), delimiter=delimiter),
                                 build_procedure_report_files(job, procedure_source(), delimiter)):
                     self.assertEqual([report.file_name for report in reports], [
-                        f"Payroll.v2_000204_2026-10-15{extension}", f"Payroll.v2_000719_2026-10-15{extension}",
+                        f"Payroll.v2_000204-10-15-2026{extension}", f"Payroll.v2_000719-10-15-2026{extension}",
                     ])
                     for report in reports:
                         self.assertEqual(report.csv.encode("utf-8"), expected_content(delimiter, fixed=file_format == "FIXED").encode("utf-8"))
@@ -127,14 +127,16 @@ class ReportExtensionTests(TestCase):
         parts = {"file name": "Payroll.v2", "client id": "000204", "payday": "2026-10-15"}
         combinations = (("file name",), ("client id",), ("payday",), ("file name", "client id"),
                         ("file name", "payday"), ("client id", "payday"), tuple(parts))
+        stems = ("Payroll.v2", "000204", "10-15-2026", "Payroll.v2_000204",
+                 "Payroll.v2-10-15-2026", "000204-10-15-2026", "Payroll.v2_000204-10-15-2026")
         for file_format, _, extension in FORMATS:
-            for combination in combinations:
+            for combination, stem in zip(combinations, stems, strict=True):
                 for suffix in (".csv", ".TXT", ".TsV", ""):
                     with self.subTest(file_format=file_format, combination=combination, suffix=suffix):
                         job = sample_job(file_format)
                         job.general.fileName = "Payroll.v2" + suffix
                         group = {part: parts[part] for part in combination if part != "file name"}
-                        self.assertEqual(_output_name(job, combination, group), "_".join(parts[part] for part in combination) + extension)
+                        self.assertEqual(_output_name(job, combination, group), stem + extension)
         for legacy, extension in (("COMMA", ".csv"), ("CSV_PIPE", ".txt"), ("CSV_TAB", ".tsv"),
                                   ("CSV_SEMI", ".txt"), ("CSV (COMMA DELIMITED)", ".csv"), (" fixed ", ".txt")):
             self.assertEqual(report_extension(legacy), extension)
@@ -143,11 +145,11 @@ class ReportExtensionTests(TestCase):
         names = {
             "FILENAME": ["Payroll.v2"],
             "CLIENT": ["000204", "000719"],
-            "PAYDAY": ["2026-10-15"],
+            "PAYDAY": ["10-15-2026"],
             "FILENAME_CLIENT": ["Payroll.v2_000204", "Payroll.v2_000719"],
-            "FILENAME_PAYDAY": ["Payroll.v2_2026-10-15"],
-            "CLIENT_PAYDAY": ["000204_2026-10-15", "000719_2026-10-15"],
-            "FILENAME_CLIENT_PAYDAY": ["Payroll.v2_000204_2026-10-15", "Payroll.v2_000719_2026-10-15"],
+            "FILENAME_PAYDAY": ["Payroll.v2-10-15-2026"],
+            "CLIENT_PAYDAY": ["000204-10-15-2026", "000719-10-15-2026"],
+            "FILENAME_CLIENT_PAYDAY": ["Payroll.v2_000204-10-15-2026", "Payroll.v2_000719-10-15-2026"],
         }
         for file_format, delimiter, extension in FORMATS:
             for name_format, stems in names.items():
